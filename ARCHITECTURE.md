@@ -21,4 +21,8 @@
 
 **Mémoire** : `memory.examples` (corrections, 60 au plus) et `memory.times` (prévu / passé). Elles sont rejouées dans la consigne du modèle et dans les règles locales ; le modèle n'est pas réentraîné.
 
+**Espace personnel** : `sillage.vault` contient l'état chiffré (AES-GCM, clé PBKDF2 à 600 000 tours, gardée en mémoire seulement). L'IA n'est appelée qu'une fois connecté ; le modèle est déchargé à la déconnexion et à la fermeture de l'onglet.
+
+**Actions de l'IA** : la Constellation reçoit `projects`, `add`, `move` ; `planFrom` les vérifie (pas de doublon, dates relues dans la phrase), la personne valide, `applyPlan` les applique. Aucune suppression.
+
 **Limites** : une journée à la fois (8 h - 18 h 30), pas de synchronisation (export et import en JSON), documents joints fictifs, glisser-déposer à la souris (au toucher, on passe par la fiche).

@@ -527,7 +527,7 @@ const str = { type: 'string' }, bool = { type: 'boolean' }, strs = { type: 'arra
 const obj = props => ({ type: 'object', properties: props, required: Object.keys(props) });
 const ITEM = obj({ source: str, kind: { type: 'string', enum: ['task', 'idea', 'note'] }, title: str, project: str, energy: { type: 'string', enum: ['low', 'mid', 'high'] },
   duration_minutes: { type: 'integer' }, duration_stated: bool, due: str, essential: bool, people: strs, steps: strs, notes: str, links: strs });
-const chat = (model, system, user, format) => ({ model, stream: false, format, keep_alive: '30m', options: { temperature: .2, num_ctx: 16384 },
+const chat = (model, system, user, format) => ({ model, stream: false, format, keep_alive: '10m', options: { temperature: .2, num_ctx: 16384 },
   messages: [{ role: 'system', content: system }, { role: 'user', content: user }] });
 const projectOf = (projects, id) => projects.find(p => p.id === id)?.name || '';
 
@@ -618,10 +618,80 @@ function askRequest(model, question, { today, items, projects }) {
   const lines = chosen.map(x => [x.id, { task: 'tâche', note: 'note', idea: 'idée' }[x.kind], projectOf(projects, x.projectId) || 'sans projet', x.title,
     x.due ? 'échéance ' + x.due + ' (' + dueLabel(x.due, today) + ')' : 'sans échéance', x.essential ? 'essentiel' : '', x.fixedAt != null ? 'rendez-vous à ' + clock(x.fixedAt) : '', state[x.status] || '', (x.people || []).join(', '), (x.note || '').slice(0, 300),
     (x.steps || []).map(s => (s.done ? 'fait : ' : 'à faire : ') + s.t).join(' ; ')].filter(Boolean).join(' | '));
-  const system = `Tu es le deuxième cerveau de cette personne. Réponds en français, en la vouvoyant, en 2 à 5 phrases concrètes, uniquement à partir des éléments ci-dessous. Si l'information n'y est pas, dis-le simplement. Seuls une échéance proche ou la mention « essentiel » rendent une chose urgente, pas sa présence au programme du jour. Mets dans sources les identifiants des éléments utilisés, et ne les écris pas dans la réponse. Nous sommes le ${today}.
+  const days = Array.from({ length: 14 }, (_, n) => { const k = addDays(today, n); return fromKey(k).toLocaleDateString('fr-FR', { weekday: 'long' }) + ' = ' + k + (n === 0 ? " (aujourd'hui)" : n === 1 ? ' (demain)' : ''); });
+  const system = `Tu es le deuxième cerveau de cette personne. Réponds en français, en la vouvoyant.
+
+Question : réponds en 2 à 5 phrases concrètes, uniquement à partir des éléments ci-dessous. Si l'information n'y est pas, dis-le simplement. Seuls une échéance proche ou la mention « essentiel » rendent une chose urgente, pas sa présence au programme du jour. Mets dans sources les identifiants des éléments utilisés, sans les écrire dans la réponse. Laisse projects, add et move vides.
+
+Demande d'action (créer, ajouter, planifier, ranger, rattacher) : tu peux le faire. Remplis projects, add et move ; la personne validera avant que ce soit appliqué. answer annonce ta proposition en une phrase, sans dire que c'est déjà fait.
+- projects : noms des nouveaux projets à créer.
+- add : uniquement des éléments qui n'existent pas encore. kind : task, idea ou note. title court, à l'infinitif pour une tâche. project : le nom du projet, sinon "". energy : low, mid ou high. due : AAAA-MM-JJ seulement si une date est demandée, sinon "". Si elle demande des tâches sans les dicter, propose 3 à 6 tâches concrètes.
+- move : éléments existants à rattacher à un projet : id et nom du projet.
+
+Calendrier :
+${days.join('\n')}
+
+Projets existants : ${projects.map(p => p.name).join(', ') || 'aucun'}.
 Éléments :
 ${lines.join('\n') || 'aucun'}`;
-  return chat(model, system, question, obj({ answer: str, sources: strs }));
+  const added = obj({ kind: { type: 'string', enum: ['task', 'idea', 'note'] }, title: str, project: str, energy: { type: 'string', enum: ['low', 'mid', 'high'] }, duration_minutes: { type: 'integer' }, due: str });
+  return chat(model, system, question, obj({ answer: str, sources: strs, projects: strs, add: { type: 'array', items: added }, move: { type: 'array', items: obj({ id: str, project: str }) } }));
+}
+
+// ce que le modèle propose est vérifié avant de vous être montré
+function planFrom(out, { question, today, items, projects }) {
+  const names = [], add = [], move = [];
+  // les dates sont relues dans votre phrase : le modèle se trompe parfois de jour
+  const parts = question.split(/[,;:.!?]| et /).filter(x => x.trim());
+  const anyDate = parts.some(x => parseThought(x, today, projects).due);
+  const dueFor = (title, proposed) => {
+    const part = parts.map(x => ({ x, score: similarity(x, title) })).sort((a, b) => b.score - a.score)[0];
+    const said = part?.score > 0 ? parseThought(part.x, today, projects).due : null;
+    return said || (anyDate && isDay(proposed) ? proposed : null);
+  };
+  const resolve = n => {
+    const v = text200(n).slice(0, 60);
+    if (!v) return '';
+    const hit = projects.find(p => fold(p.name) === fold(v))?.name || names.find(x => fold(x) === fold(v));
+    if (hit) return hit;
+    if (names.length >= 8) return '';
+    names.push(v);
+    return v;
+  };
+  (out.projects || []).forEach(resolve);
+  const moveTo = (x, project) => { if (project && !move.some(m => m.id === x.id) && projectOf(projects, x.projectId) !== project) move.push({ id: x.id, title: x.title, project }); };
+  for (const m of (out.move || []).slice(0, 30)) {
+    const x = items.find(i => i.id === String(m.id).split(/[ :]/)[0].replace(/[\[\]]/g, ''));
+    if (x) moveTo(x, resolve(m.project));
+  }
+  for (const a of (out.add || []).slice(0, 20)) {
+    const title = cap(text200(a.title));
+    if (!title) continue;
+    const project = resolve(a.project), same = items.find(x => fold(x.title) === fold(title));
+    if (same) { moveTo(same, project); continue; } // jamais de doublon
+    if (add.some(x => fold(x.title) === fold(title))) continue;
+    add.push({ kind: ['task', 'idea', 'note'].includes(a.kind) ? a.kind : 'task', title, project, energy: ['low', 'mid', 'high'].includes(a.energy) ? a.energy : 'mid',
+      duration: Math.max(5, Math.min(480, Math.round(+a.duration_minutes) || 30)), due: dueFor(title, a.due) });
+  }
+  return { projects: names, add, move };
+}
+const planSize = plan => plan ? plan.projects.length + plan.add.length + plan.move.length : 0;
+
+// une tâche sans date attend dans son projet : elle n'encombre pas la journée
+function applyPlan(source, plan, today, now) {
+  let state = structuredClone(source);
+  for (const name of plan.projects) if (!state.projects.some(p => fold(p.name) === fold(name))) state.projects.push({ id: uid(), name, keywords: [name] });
+  const idOf = name => state.projects.find(p => fold(p.name) === fold(name))?.id || null;
+  const ids = [];
+  for (const m of plan.move) { const x = byId(state, m.id); if (x) { x.projectId = idOf(m.project); ids.push(x.id); } }
+  for (const a of plan.add) {
+    const item = { id: uid(), kind: a.kind, title: a.title, projectId: idOf(a.project), people: [], links: [], note: '', created: Date.now() };
+    if (a.kind === 'task') Object.assign(item, { duration: a.duration, energy: a.energy, load: loadOf(a.energy, a.duration), due: a.due, dueTime: null, essential: false, fixedAt: null, moment: null, steps: [], files: [], status: 'later' });
+    if (a.kind === 'task' && a.due) state = deposit(state, { ...item, status: 'today' }, today, now).state;
+    else state.items.push(item);
+    ids.push(item.id);
+  }
+  return { state, ids };
 }
 
 async function ollama(path, body, signal) {
@@ -630,6 +700,37 @@ async function ollama(path, body, signal) {
   return r.json();
 }
 
+/* ===================== ESPACE PERSONNEL ===================== */
+// Chiffré dans ce navigateur : sans le mot de passe, rien n'est lisible. Aucun serveur.
+const VAULT = 'sillage.vault';
+const ROUNDS = 600000;
+const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(password, salt, rounds) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function newSession(name, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return { name, salt, rounds: ROUNDS, key: await deriveKey(password, salt, ROUNDS) };
+}
+async function seal(session, state) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, session.key, new TextEncoder().encode(JSON.stringify(state)));
+  return JSON.stringify({ v: 1, name: session.name, rounds: session.rounds, salt: b64(session.salt), iv: b64(iv), data: b64(new Uint8Array(data)) });
+}
+// échoue si le mot de passe est faux
+async function openVault(raw, password, today) {
+  const v = JSON.parse(raw), salt = unb64(v.salt);
+  const key = await deriveKey(password, salt, v.rounds);
+  const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, key, unb64(v.data));
+  const state = JSON.parse(new TextDecoder().decode(clear));
+  state.memory = { ...emptyMemory(), ...state.memory };
+  return { name: v.name, salt, rounds: v.rounds, key, state: rollover(state, today) };
+}
+// libère la mémoire de la machine ; keepalive : la demande part même si l'onglet se ferme
+const unloadModel = model => fetch(OLLAMA + '/api/generate', { method: 'POST', body: JSON.stringify({ model, keep_alive: 0 }), keepalive: true }).catch(() => {});
+
 /* ---------- Vos données ---------- */
 function blankState(today, theme) {
   return { v: 2, own: true, theme, energy: 'mid', clockMode: 'real', demoNow: 555, focusId: null, timer: null, day: newDay(today), projects: [], items: [], order: [], memory: emptyMemory() };
@@ -637,7 +738,7 @@ function blankState(today, theme) {
 function readBackup(textContent, today) {
   const s = JSON.parse(textContent);
   if (!s || s.v !== 2 || !Array.isArray(s.items) || !Array.isArray(s.projects) || !Array.isArray(s.order) || !s.day?.curve || !Array.isArray(s.day.breaths)) throw new Error('Ce fichier n\'est pas une sauvegarde Sillage.');
-  s.memory = { ...emptyMemory(), ...s.memory }; s.own = true; s.timer = null; s.aiOptIn = false;
+  s.memory = { ...emptyMemory(), ...s.memory }; s.own = true; s.timer = null;
   return rollover(s, today);
 }
 </script>
@@ -711,7 +812,7 @@ function EnergySwitch({ value, onChange }) {
   );
 }
 
-function TopBar({ view, setView, openCapture, state, setEnergy, toggleTheme, reset, openPanel, llm }) {
+function TopBar({ view, setView, openCapture, state, setEnergy, toggleTheme, reset, openPanel, llm, session, logout, login }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line/[0.06] bg-bg/80 backdrop-blur-xl">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-3">
@@ -727,7 +828,8 @@ function TopBar({ view, setView, openCapture, state, setEnergy, toggleTheme, res
         <div className="hidden lg:block"><EnergySwitch value={state.energy} onChange={setEnergy} /></div>
         <button onClick={openPanel} className="relative p-2 rounded-full text-muted hover:text-ink hover:bg-line/5" title="Mémoire, IA locale et données" aria-label="Mémoire, IA locale et données"><Icon n="Brain" />{llm && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent" />}</button>
         <button onClick={toggleTheme} className="p-2 rounded-full text-muted hover:text-ink hover:bg-line/5" title="Clair ou sombre" aria-label="Basculer clair ou sombre"><Icon n={state.theme === 'light' ? 'Moon' : 'Sun'} /></button>
-        <button onClick={reset} className="p-2 rounded-full text-muted hover:text-ink hover:bg-line/5" title="Réinitialiser la démo" aria-label="Réinitialiser la démo"><Icon n="RotateCcw" /></button>
+        {!session && <button onClick={reset} className="p-2 rounded-full text-muted hover:text-ink hover:bg-line/5" title="Réinitialiser la démo" aria-label="Réinitialiser la démo"><Icon n="RotateCcw" /></button>}
+        <button onClick={session ? logout : login || openPanel} className="p-2 rounded-full text-muted hover:text-ink hover:bg-line/5" title={session ? 'Se déconnecter' : 'Mon espace'} aria-label={session ? 'Se déconnecter' : 'Mon espace'}><Icon n={session ? 'LogOut' : 'UserRound'} /></button>
       </div>
       <div className="lg:hidden px-4 pb-3 flex justify-center"><EnergySwitch value={state.energy} onChange={setEnergy} /></div>
     </header>
@@ -1423,7 +1525,7 @@ function Capture({ state, today, onClose, onDeposit, llm, inline }) {
 }
 
 /* ================= Demander au deuxième cerveau ================= */
-function AskBrain({ state, today, llm, openItem, openPanel }) {
+function AskBrain({ state, today, llm, openItem, openPanel, onPlan }) {
   const [q, setQ] = useState('');
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -1440,22 +1542,32 @@ function AskBrain({ state, today, llm, openItem, openPanel }) {
     try {
       const data = await ollama('/api/chat', askRequest(llm.model, question, { today, items: state.items, projects: state.projects }), control.signal);
       const out = JSON.parse(data.message.content);
-      setRes({ answer: String(out.answer || ''), sources: [...new Set((out.sources || []).map(x => String(x).replace(/[\[\]]/g, '')))].filter(id => byId(state, id)).slice(0, 6) });
+      const plan = planFrom(out, { question, today, items: state.items, projects: state.projects });
+      setRes({ answer: String(out.answer || ''), plan: planSize(plan) ? plan : null, sources: [...new Set((out.sources || []).map(x => String(x).replace(/[\[\]]/g, '')))].filter(id => byId(state, id)).slice(0, 6) });
     } catch (e) { if (e.name !== 'AbortError') setRes({ answer: 'L\'IA locale n\'a pas répondu. Vérifiez qu\'Ollama tourne.', sources: [] }); }
     if (abort.current === control) setBusy(false);
   };
   const first = state.items.find(x => (x.people || []).length)?.people[0];
-  const ideas = [first && `Que dois-je savoir avant de parler à ${first} ?`, 'Qu\'est-ce qui presse cette semaine ?', 'Quelles idées pourraient servir un projet ?'].filter(Boolean);
+  const ideas = [first && `Que dois-je savoir avant de parler à ${first} ?`, 'Qu\'est-ce qui presse cette semaine ?', 'Quelles idées pourraient servir un projet ?', llm && 'Crée un projet Jardin avec ses premières tâches'].filter(Boolean);
+  const apply = () => { const ids = onPlan(res.plan); setRes({ answer: 'C\'est fait. Les tâches sans date attendent dans leur projet ; « Injecter » les met dans la journée.', sources: ids.slice(0, 8), plan: null }); setQ(''); };
   return (
     <section aria-label="Demander à votre deuxième cerveau" className={cx(card, 'p-4 sm:p-5 mb-4')}>
       <form onSubmit={e => { e.preventDefault(); ask(q); }} className="flex items-center gap-3">
         <Icon n="Sparkles" className="w-5 h-5 text-lav" />
-        <input value={q} onChange={e => setQ(e.target.value)} aria-label="Votre question" placeholder="Demandez à votre deuxième cerveau…" className="serif flex-1 min-w-0 bg-transparent outline-none text-[18px] sm:text-[20px] font-light" />
+        <input value={q} onChange={e => setQ(e.target.value)} aria-label="Votre question" placeholder={llm ? 'Posez une question, ou demandez de créer…' : 'Demandez à votre deuxième cerveau…'} className="serif flex-1 min-w-0 bg-transparent outline-none text-[18px] sm:text-[20px] font-light" />
         <button className={BTN.soft} disabled={busy}>{busy ? 'Je cherche…' : 'Demander'}</button>
       </form>
       {!res && !busy && <div className="flex flex-wrap gap-2 mt-3">{ideas.map(x => <button key={x} onClick={() => ask(x)} className="rounded-full border border-dashed border-line/15 px-3 py-1 text-[12px] text-muted hover:text-ink">{x}</button>)}</div>}
       {res && <div className="rise mt-4 border-t border-line/[0.07] pt-4" aria-live="polite">
         <p className="serif text-[17px] leading-relaxed">{res.answer}</p>
+        {res.plan && <div className="mt-3 rounded-2xl border border-accent/30 bg-line/[0.03] p-3">
+          <ul className="space-y-1.5 text-[13px]">
+            {res.plan.projects.map(n => <li key={'p' + n} className="flex items-center gap-2"><Icon n="FolderPlus" className="w-4 h-4 text-accent" />Nouveau projet : <b>{n}</b></li>)}
+            {res.plan.add.map(a => <li key={'a' + a.title} className="flex items-center gap-2"><Icon n={KIND[a.kind].icon} className="w-4 h-4 text-lav" /><span>{a.title}<span className="text-muted">{a.project ? ' → ' + a.project : ''}{a.kind === 'task' ? ' · ' + durLabel(a.duration) : ''}{a.due ? ' · ' + dueLabel(a.due, today) : ''}</span></span></li>)}
+            {res.plan.move.map(m => <li key={'m' + m.id} className="flex items-center gap-2"><Icon n="ArrowRight" className="w-4 h-4 text-muted" /><span>{m.title}<span className="text-muted"> → {m.project}</span></span></li>)}
+          </ul>
+          <div className="flex gap-2 mt-3"><button onClick={apply} className={BTN.primary}><Icon n="Check" />Appliquer</button><button onClick={() => setRes(null)} className={BTN.ghost}>Non merci</button></div>
+        </div>}
         <div className="flex flex-wrap gap-2 mt-3">{res.sources.map(id => { const x = byId(state, id); return x && <button key={id} onClick={() => openItem(id)} className="inline-flex items-center gap-1.5 rounded-full border border-lav/40 px-3 py-1 text-[12px] hover:bg-line/5"><Icon n={KIND[x.kind].icon} className="w-3.5 h-3.5 text-lav" />{x.title}</button>; })}</div>
       </div>}
       <p className="text-[11.5px] text-muted mt-3">{llm ? `${llm.model} répond sur votre machine : rien ne sort de chez vous.` : <>Recherche simple. <button onClick={openPanel} className="underline underline-offset-4">Connecter mon IA locale</button></>}</p>
@@ -1463,16 +1575,36 @@ function AskBrain({ state, today, llm, openItem, openPanel }) {
   );
 }
 
+/* ================= Nouveau projet ================= */
+function NewProject({ projects, mutate, onDone, autoFocus }) {
+  const [name, setName] = useState('');
+  const [note, setNote] = useState('');
+  const submit = e => {
+    e.preventDefault();
+    const n = name.trim();
+    if (!n) return;
+    if (projects.some(p => fold(p.name) === fold(n))) return setNote('Ce projet existe déjà.');
+    mutate(s => { s.projects.push({ id: uid(), name: n, keywords: [n] }); }, false);
+    setName(''); setNote(''); onDone?.();
+  };
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <input autoFocus={autoFocus} value={name} onChange={e => { setName(e.target.value); setNote(''); }} onKeyDown={e => { if (e.key === 'Escape' && onDone) { e.stopPropagation(); onDone(); } }} placeholder="Nom du projet" aria-label="Nom du projet" className="flex-1 min-w-0 rounded-full bg-line/[0.04] border border-line/10 px-4 py-2 text-[13px] outline-none focus:border-accent/50" />
+      <button className={BTN.soft}>Créer</button>
+      {note && <span role="alert" className="w-full text-[12px] text-amber">{note}</span>}
+    </form>
+  );
+}
+
 /* ================= Mémoire, IA et données ================= */
-function MemoryPanel({ state, today, llm, connect, mutate, replace, onClose }) {
+function MemoryPanel({ state, today, llm, connect, mutate, replace, onClose, session, visiting, onCreated, onLogin, logout }) {
   const [note, setNote] = useState('');
   const [sure, setSure] = useState(null);
-  const [name, setName] = useState('');
   const file = useRef(null);
   const tempos = state.projects.map(p => ({ p, k: tempo(state.memory, p.id) })).filter(x => Math.abs(x.k - 1) >= .15);
   const link = async () => {
     setNote('Connexion…');
-    try { const m = await connect(); setNote(m ? '' : 'Ollama répond, mais aucun modèle n\'est installé.'); if (m) mutate(s => { s.aiOptIn = true; }, false); }
+    try { const m = await connect(); setNote(m ? '' : 'Ollama répond, mais aucun modèle n\'est installé.'); }
     catch (e) { setNote('Ollama est injoignable. Lancez « ollama serve », puis réessayez.'); }
   };
   const save = () => {
@@ -1485,12 +1617,6 @@ function MemoryPanel({ state, today, llm, connect, mutate, replace, onClose }) {
     if (!f) return;
     try { replace(readBackup(await f.text(), today), 'Sauvegarde restaurée.'); } catch (err) { setNote('Import impossible : ' + err.message); }
   };
-  const addProject = e => {
-    e.preventDefault();
-    const n = name.trim();
-    if (!n || state.projects.some(p => fold(p.name) === fold(n))) return;
-    mutate(s => { s.projects.push({ id: uid(), name: n, keywords: [n] }); }, false); setName('');
-  };
   const confirmThen = (key, action) => sure === key ? action() : setSure(key);
   const row = 'flex items-center gap-3 rounded-2xl bg-line/[0.035] p-3';
   return (
@@ -1498,8 +1624,14 @@ function MemoryPanel({ state, today, llm, connect, mutate, replace, onClose }) {
       <aside role="dialog" aria-modal="true" aria-label="Mémoire et données" className="rise absolute right-0 inset-y-0 w-full sm:w-[430px] overflow-y-auto bg-surface border-l border-line/10 p-6">
         <div className="flex items-center gap-2"><Icon n="Brain" className="w-4 h-4 text-lav" /><span className={eyebrow}>Mémoire et données</span><button onClick={onClose} className="ml-auto p-2 text-muted hover:text-ink" aria-label="Fermer"><Icon n="X" /></button></div>
 
-        <h3 className="text-[24px] font-light mt-3">IA locale</h3>
-        {llm ? <p className="text-[13px] mt-2 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-accent" />Connectée : <span className="font-mono">{llm.model}</span></p>
+        <h3 className="text-[24px] font-light mt-3">Mon espace</h3>
+        {session ? <><p className="text-[13px] mt-2">Connecté : <b>{session.name}</b>. Vos données sont chiffrées dans ce navigateur.</p><button onClick={logout} className={cx(BTN.soft, 'mt-3')}><Icon n="LogOut" />Se déconnecter</button></>
+          : visiting ? <><p className="text-[13px] text-muted mt-2 leading-relaxed">Vous visitez la démo : rien n'y est enregistré et l'IA reste éteinte.</p><button onClick={onLogin} className={cx(BTN.primary, 'mt-3')}>Se connecter</button></>
+          : <CreateSpace state={state} today={today} onCreated={onCreated} />}
+
+        <h3 className="text-[24px] font-light mt-7">IA locale</h3>
+        {!session ? <p className="text-[13px] text-muted mt-2 leading-relaxed">Elle ne s'allume que dans votre espace, une fois connecté.</p>
+          : llm ? <p className="text-[13px] mt-2 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-accent" />Allumée : <span className="font-mono">{llm.model}</span></p>
           : <><p className="text-[13px] text-muted mt-2 leading-relaxed">Avec Ollama sur cet ordinateur, Sillage comprend vos phrases et répond à vos questions sans rien envoyer en ligne.</p><button onClick={link} className={cx(BTN.primary, 'mt-3')}><Icon n="Cpu" />Connecter</button></>}
         {note && <p className="text-[12.5px] text-amber mt-2">{note}</p>}
 
@@ -1512,10 +1644,11 @@ function MemoryPanel({ state, today, llm, connect, mutate, replace, onClose }) {
 
         <h3 className="text-[24px] font-light mt-7">Projets</h3>
         <div className="flex flex-wrap gap-2 mt-2">{state.projects.map(p => <span key={p.id} className="rounded-full border border-line/10 px-3 py-1 text-[12px]">{p.name}</span>)}</div>
-        <form onSubmit={addProject} className="flex gap-2 mt-3"><input value={name} onChange={e => setName(e.target.value)} placeholder="Nouveau projet" aria-label="Nouveau projet" className="flex-1 min-w-0 rounded-full bg-line/[0.04] border border-line/10 px-4 py-2 text-[13px] outline-none" /><button className={BTN.soft}>Ajouter</button></form>
+        <div className="mt-3"><NewProject projects={state.projects} mutate={mutate} /></div>
 
+        {!visiting && <>
         <h3 className="text-[24px] font-light mt-7">Vos données</h3>
-        <p className="text-[12.5px] text-muted mt-1 leading-relaxed">Elles restent dans ce navigateur. Exportez-les de temps en temps.</p>
+        <p className="text-[12.5px] text-muted mt-1 leading-relaxed">Elles restent dans ce navigateur. Exportez-les de temps en temps : le fichier exporté n'est pas chiffré.</p>
         <div className="flex flex-wrap gap-2 mt-3">
           <button onClick={save} className={BTN.soft}><Icon n="Download" />Exporter</button>
           <button onClick={() => file.current.click()} className={BTN.soft}><Icon n="Upload" />Importer</button>
@@ -1525,6 +1658,7 @@ function MemoryPanel({ state, today, llm, connect, mutate, replace, onClose }) {
           <button onClick={() => confirmThen('blank', () => replace(blankState(today, state.theme), 'Votre cerveau est vide et prêt.'))} className={BTN.ghost}><Icon n="Sprout" />{sure === 'blank' ? 'Confirmer : tout effacer et partir de zéro' : 'Commencer avec mon propre cerveau'}</button>
           <button onClick={() => confirmThen('demo', () => replace({ ...demoState(today), theme: state.theme }, 'Démo rechargée.'))} className={BTN.ghost}><Icon n="RotateCcw" />{sure === 'demo' ? 'Confirmer : remplacer par la démo' : 'Recharger la démo'}</button>
         </div>
+        </>}
       </aside>
     </div>
   );
@@ -1549,7 +1683,8 @@ function positions(state) {
   return pos;
 }
 
-function Constellation({ state, today, openItem, selected, llm, openPanel }) {
+function Constellation({ state, today, openItem, selected, llm, openPanel, mutate, onPlan }) {
+  const [adding, setAdding] = useState(false);
   const base = useMemo(() => positions(state), [state.items, state.projects]);
   const [moved, setMoved] = useState({});
   const [view, setView] = useState({ x: 0, y: 0, z: 1 });
@@ -1593,14 +1728,16 @@ function Constellation({ state, today, openItem, selected, llm, openPanel }) {
           <p className="serif italic text-muted text-[17px] mt-2">Vos projets, vos notes et vos intentions se répondent.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button onClick={() => setAdding(!adding)} aria-expanded={adding} className={BTN.primary}><Icon n="Plus" />Projet</button>
           {Object.entries(KIND).map(([k, v]) => <button key={k} onClick={() => setKinds({ ...kinds, [k]: !kinds[k] })} aria-pressed={kinds[k]} className={cx(BTN.soft, !kinds[k] && 'opacity-40')}><Icon n={v.icon} className={cx('w-4 h-4', k === 'idea' && 'text-lav', k === 'task' && 'text-accent')} />{v.label}s</button>)}
           <button onClick={() => zoom(1.25)} className={BTN.soft} aria-label="Zoomer"><Icon n="ZoomIn" /></button>
           <button onClick={() => zoom(.8)} className={BTN.soft} aria-label="Dézoomer"><Icon n="ZoomOut" /></button>
           <button onClick={() => { setView({ x: 0, y: 0, z: 1 }); setMoved({}); }} className={BTN.ghost}>Recentrer</button>
         </div>
       </div>
-      <AskBrain state={state} today={today} llm={llm} openItem={openItem} openPanel={openPanel} />
-      {!state.projects.length && !state.items.length && <p className="serif italic text-[17px] text-muted text-center mb-4">Votre ciel est encore vide. Déposez une pensée, ou créez un projet dans « Mémoire et données » : les étoiles apparaîtront ici.</p>}
+      {adding && <div className="rise max-w-md ml-auto mb-4"><NewProject projects={state.projects} mutate={mutate} onDone={() => setAdding(false)} autoFocus /></div>}
+      <AskBrain state={state} today={today} llm={llm} openItem={openItem} openPanel={openPanel} onPlan={onPlan} />
+      {!state.projects.length && !state.items.length && <p className="serif italic text-[17px] text-muted text-center mb-4">Votre ciel est encore vide. Déposez une pensée, ou créez un projet avec le bouton « Projet » : les étoiles apparaîtront ici.</p>}
       <div className="relative rounded-[32px] border border-line/[0.07] bg-surface/50 overflow-hidden">
         <div className="aurora w-[420px] h-[420px] top-10 left-1/3 bg-lav/[0.10]" />
         <svg ref={svg} viewBox="0 0 1200 800" className="relative w-full h-[72vh] min-h-[460px] touch-none cursor-grab" onPointerDown={e => down(e, null)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
@@ -1657,6 +1794,7 @@ function Drawer({ id, state, today, plan, mutate, openItem, onClose, inject, com
       <aside role="dialog" aria-modal="true" aria-label={project.name} className="rise absolute right-0 inset-y-0 w-full sm:w-[430px] overflow-y-auto bg-surface border-l border-line/10 p-6">
         <div className="flex items-center gap-2"><Icon n="Folder" className="w-4 h-4 text-lav" /><span className={eyebrow}>Projet</span><button onClick={onClose} className="ml-auto p-2 text-muted hover:text-ink" aria-label="Fermer"><Icon n="X" /></button></div>
         <h3 className="text-[30px] font-light mt-2">{project.name}</h3>
+        {!state.items.some(x => x.projectId === id && x.status !== 'done') && <p className="text-[13px] text-muted mt-3 leading-relaxed">Rien ici pour l'instant. Citez « {projectName(state, id)} » dans la Capture pour y ranger une pensée.</p>}
         {['task', 'note', 'idea'].map(k => { const list = state.items.filter(x => x.projectId === id && x.kind === k && x.status !== 'done'); return list.length ? <div key={k} className="mt-5"><div className={eyebrow}>{KIND[k].label}s</div>{list.map(x => <div key={x.id} className="mt-2 flex items-center gap-3 rounded-2xl bg-line/[0.035] p-3"><Icon n={KIND[k].icon} className="w-4 h-4 text-muted" /><button onClick={() => openItem(x.id)} className="flex-1 text-[13px]">{x.title}</button>{!plan.placed[x.id] && x.fixedAt == null && <button onClick={() => inject(x.id)} className="text-[11.5px] rounded-full border border-line/15 px-2.5 py-1 hover:bg-line/5">Injecter</button>}</div>)}</div> : null; })}
       </aside>
     </div>
@@ -1710,14 +1848,94 @@ function Drawer({ id, state, today, plan, mutate, openItem, onClose, inject, com
 }
 
 /* ================= Application ================= */
+/* ================= Connexion ================= */
+const field = 'w-full rounded-full bg-line/[0.04] border border-line/10 px-4 py-2.5 text-[14px] outline-none focus:border-accent/50';
+
+function CreateSpace({ state, today, onCreated }) {
+  const touched = state.own || state.memory.examples.length > 0 || state.items.some(x => !/^[tanil]\d+$/.test(x.id));
+  const [name, setName] = useState('');
+  const [pass, setPass] = useState('');
+  const [again, setAgain] = useState('');
+  const [blank, setBlank] = useState(!touched);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async e => {
+    e.preventDefault();
+    if (!name.trim()) return setNote('Donnez un nom à votre espace.');
+    if (pass.length < 8) return setNote('Le mot de passe doit faire au moins 8 caractères.');
+    if (pass !== again) return setNote('Les deux mots de passe diffèrent.');
+    setBusy(true); setNote('');
+    try {
+      const session = await newSession(name.trim(), pass);
+      const mine = blank ? blankState(today, state.theme) : { ...structuredClone(state), own: true, clockMode: 'real' };
+      localStorage.setItem(VAULT, await seal(session, mine));
+      localStorage.removeItem(KEY); // plus de copie en clair
+      onCreated({ ...session, state: mine, fresh: true });
+    } catch (err) { setNote('Impossible de créer l\'espace dans ce navigateur.'); setBusy(false); }
+  };
+  return (
+    <form onSubmit={submit} className="mt-2 space-y-2">
+      <p className="text-[13px] text-muted leading-relaxed">Un espace à vous, chiffré dans ce navigateur. Votre IA ne s'allume qu'une fois connecté.</p>
+      <input className={field} value={name} onChange={e => setName(e.target.value)} placeholder="Votre prénom" aria-label="Votre prénom" autoComplete="username" />
+      <input className={field} type="password" value={pass} onChange={e => setPass(e.target.value)} placeholder="Mot de passe (8 caractères au moins)" aria-label="Mot de passe" autoComplete="new-password" />
+      <input className={field} type="password" value={again} onChange={e => setAgain(e.target.value)} placeholder="Le même, une seconde fois" aria-label="Confirmer le mot de passe" autoComplete="new-password" />
+      <label className="flex items-start gap-2 text-[12.5px] pt-1"><input type="checkbox" checked={blank} onChange={e => setBlank(e.target.checked)} className="mt-0.5" />Partir d'un espace vide (ce qui est affiché sera effacé)</label>
+      <p className="text-[12px] text-amber">Un mot de passe oublié ne peut pas être récupéré.</p>
+      {note && <p role="alert" className="text-[12.5px] text-amber">{note}</p>}
+      <button className={BTN.primary} disabled={busy}><Icon n="Lock" />{busy ? 'Chiffrement…' : 'Créer mon espace'}</button>
+    </form>
+  );
+}
+
+function LockScreen({ onOpen, onVisit }) {
+  const [pass, setPass] = useState('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sure, setSure] = useState(false);
+  const raw = localStorage.getItem(VAULT);
+  let name = '';
+  try { name = JSON.parse(raw).name; } catch (e) {}
+  const submit = async e => {
+    e.preventDefault();
+    if (!pass) return;
+    setBusy(true); setNote('');
+    try { onOpen(await openVault(raw, pass, dayKey(new Date()))); }
+    catch (err) { setNote('Mot de passe incorrect.'); setBusy(false); }
+  };
+  return (
+    <main className="min-h-screen grid place-items-center px-6">
+      <div className="rise w-full max-w-sm text-center">
+        <Logo className="w-12 h-12 mx-auto breathe" />
+        <h1 className="serif text-[34px] font-light mt-5">Bonjour {name}.</h1>
+        <p className="serif italic text-muted mt-1">Votre espace vous attend.</p>
+        <form onSubmit={submit} className="mt-7 space-y-3">
+          <input className={cx(field, 'text-center')} type="password" autoFocus value={pass} onChange={e => setPass(e.target.value)} placeholder="Mot de passe" aria-label="Mot de passe" autoComplete="current-password" />
+          {note && <p role="alert" className="text-[12.5px] text-amber">{note}</p>}
+          <button className={cx(BTN.primary, 'mx-auto')} disabled={busy}>{busy ? 'Ouverture…' : 'Se connecter'}</button>
+        </form>
+        <button onClick={onVisit} className="mt-8 text-[13px] text-muted underline underline-offset-4">Voir la démo sans me connecter</button>
+        <div className="mt-3"><button onClick={() => { if (!sure) return setSure(true); localStorage.removeItem(VAULT); location.reload(); }} className="text-[12px] text-muted hover:text-ink">{sure ? 'Confirmer : effacer définitivement cet espace et tout son contenu' : 'Mot de passe oublié ?'}</button></div>
+      </div>
+    </main>
+  );
+}
+
+function Root() {
+  const [session, setSession] = useState(null);
+  const [visiting, setVisiting] = useState(false);
+  if (!session && !visiting && localStorage.getItem(VAULT)) return <LockScreen onOpen={setSession} onVisit={() => setVisiting(true)} />;
+  return <App key={session ? 'mine' : visiting ? 'visit' : 'local'} session={session} visiting={visiting} onCreated={setSession} onLogin={() => setVisiting(false)} />;
+}
+
 function loadState(today) {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2 && Array.isArray(s.items)) { s.memory = { ...emptyMemory(), ...s.memory }; return rollover(s, today); } } catch (e) {}
   return demoState(today);
 }
 
-function App() {
+function App({ session, visiting, onCreated, onLogin }) {
   const [today, setToday] = useState(() => dayKey(new Date()));
-  const [state, setState] = useState(() => loadState(dayKey(new Date())));
+  const [state, setState] = useState(() => session ? session.state : visiting ? demoState(dayKey(new Date())) : loadState(dayKey(new Date())));
+  const saving = useRef(Promise.resolve());
   const [view, setViewRaw] = useState('now');
   const [capture, setCapture] = useState(false);
   const [drawer, setDrawer] = useState(null);
@@ -1736,12 +1954,18 @@ function App() {
   const now = state.clockMode === 'demo' ? state.demoNow : Math.max(DAY_START, Math.min(DAY_END, realNow()));
   const plan = useMemo(() => layout(state, today, now), [state, today, now]);
 
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { setToast({ text: 'Impossible d\'enregistrer dans ce navigateur.' }); } }, [state]);
+  useEffect(() => {
+    const fail = () => setToast({ text: 'Impossible d\'enregistrer dans ce navigateur.' });
+    // connecté : chiffré, dans l'ordre des changements ; en visite : rien n'est gardé
+    if (session) saving.current = saving.current.then(() => seal(session, state)).then(v => localStorage.setItem(VAULT, v)).catch(fail);
+    else if (!visiting) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { fail(); }
+  }, [state]);
   useEffect(() => { document.documentElement.classList.toggle('light', state.theme === 'light'); }, [state.theme]);
   useEffect(() => {
     const i = setInterval(() => { setMinute(x => x + 1); const k = dayKey(new Date()); if (k !== dayKey(fromKey(stateRef.current.day.date))) { setToday(k); setState(s => rollover(structuredClone(s), k)); } }, 30000);
-    // sur votre machine on cherche Ollama tout de suite ; sur un site public, seulement si vous l'avez demandé
-    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || stateRef.current.aiOptIn) connect().catch(() => {});
+    // l'IA ne s'allume que dans votre espace
+    if (session) connect().catch(() => {});
+    if (session?.fresh) say('Votre espace est prêt. Il est chiffré dans ce navigateur.');
     return () => clearInterval(i);
   }, []);
 
@@ -1749,9 +1973,24 @@ function App() {
     const model = pickModel((await ollama('/api/tags')).models);
     setLlm(model ? { model } : null);
     // on charge le modèle en avance pour que la première réponse soit rapide
-    if (model) ollama('/api/generate', { model, keep_alive: '30m', options: { num_ctx: 16384 } }).catch(() => {});
+    if (model) ollama('/api/generate', { model, keep_alive: '10m', options: { num_ctx: 16384 } }).catch(() => {});
     return model;
   }
+
+  // onglet fermé : le modèle quitte la mémoire ; page ressortie du cache : on redemande le mot de passe
+  useEffect(() => {
+    const bye = () => { if (llm) unloadModel(llm.model); };
+    const back = e => { if (e.persisted && session) location.reload(); };
+    window.addEventListener('pagehide', bye); window.addEventListener('pageshow', back);
+    return () => { window.removeEventListener('pagehide', bye); window.removeEventListener('pageshow', back); };
+  }, [llm]);
+
+  const logout = async () => {
+    stop(); say('Déconnexion…');
+    await saving.current;
+    if (llm) await Promise.race([unloadModel(llm.model), new Promise(done => setTimeout(done, 3000))]);
+    location.reload();
+  };
 
   // FLIP : on mémorise les positions avant un changement, puis on fait glisser
   const snapshot = () => { rects.current = new Map([...document.querySelectorAll('[data-flip]')].map(el => [el.dataset.flip, el.getBoundingClientRect()])); };
@@ -1849,6 +2088,14 @@ function App() {
     else { setViewRaw('brain'); say('Rangé dans la Constellation.', true); }
   };
 
+  // ce que l'IA a proposé et que vous avez validé
+  const onPlan = plan => {
+    remember();
+    const r = applyPlan(stateRef.current, plan, today, now);
+    snapshot(); stateRef.current = r.state; setState(r.state); say('Ajouté à votre cerveau.', true);
+    return r.ids;
+  };
+
   const replace = (fresh, message) => { stop(); remember(); stateRef.current = fresh; setState(fresh); setJournal([]); setPanel(false); setDrawer(null); setViewRaw('now'); say(message, true); };
   // avec vos propres données, on ne remplace jamais sans passer par le panneau et sa confirmation
   const reset = () => { if (stateRef.current.own) return setPanel(true); replace({ ...demoState(today), theme: stateRef.current.theme }, 'Démo réinitialisée.'); };
@@ -1887,11 +2134,11 @@ function App() {
 
   return (
     <div className={cx('min-h-screen', !zen && 'pb-24 md:pb-0')}>
-      {!zen && <TopBar view={view} setView={setView} openCapture={openCapture} state={state} setEnergy={k => mutate(s => { s.energy = k; s.focusId = s.timer ? s.focusId : null; }, false)} toggleTheme={() => mutate(s => { s.theme = s.theme === 'light' ? 'dark' : 'light'; }, false)} reset={reset} openPanel={() => setPanel(true)} llm={llm} />}
+      {!zen && <TopBar view={view} setView={setView} openCapture={openCapture} state={state} setEnergy={k => mutate(s => { s.energy = k; s.focusId = s.timer ? s.focusId : null; }, false)} toggleTheme={() => mutate(s => { s.theme = s.theme === 'light' ? 'dark' : 'light'; }, false)} reset={reset} openPanel={() => setPanel(true)} llm={llm} session={session} logout={logout} login={visiting ? onLogin : null} />}
 
       {view === 'now' && <Sanctuary state={state} today={today} now={now} plan={plan} mutate={mutate} complete={complete} openItem={setDrawer} setView={setView} immersive={immersive} setImmersive={setImmersive} openCapture={openCapture} say={say} startFocus={startFocus} />}
       {view === 'flow' && <Flow state={state} today={today} now={now} plan={plan} mutate={mutate} snapshot={snapshot} openItem={setDrawer} onDeposit={onDeposit} llm={llm} startFocus={startFocus} showInBrain={showInBrain} live={() => mutate(s => { s.clockMode = s.clockMode === 'demo' ? 'real' : 'demo'; }, false)} runDisruption={runDisruption} undo={undo} canUndo={history.current.length > 0} say={say} journal={journal} />}
-      {view === 'brain' && <Constellation state={state} today={today} openItem={setDrawer} selected={drawer || spot} llm={llm} openPanel={() => setPanel(true)} />}
+      {view === 'brain' && <Constellation state={state} today={today} openItem={setDrawer} selected={drawer || spot} llm={llm} openPanel={() => setPanel(true)} mutate={mutate} onPlan={onPlan} />}
 
       {!zen && <BottomNav view={view} setView={setView} openCapture={openCapture} />}
       {!zen && !capture && !drawer && <button onClick={openCapture} className="pop fixed z-30 right-6 bottom-6 w-14 h-14 rounded-full bg-glow text-onglow hidden md:grid place-items-center shadow-[0_12px_40px_-8px_rgb(var(--glow)/.75)] hover:scale-110 transition" aria-label="Capturer une pensée (Cmd K)"><Icon n="Plus" className="w-6 h-6" /></button>}
@@ -1906,14 +2153,14 @@ function App() {
       {toast && <div key={toast.key} role="status" className="rise fixed z-[60] left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:w-max sm:max-w-[560px] bottom-36 md:bottom-6 flex items-center gap-4 rounded-full bg-ink text-bg px-5 py-3 text-[13px] shadow-2xl"><span className="flex-1">{toast.text}</span>{toast.undoable && <button onClick={undo} className="font-semibold underline underline-offset-4">Annuler</button>}</div>}
 
       {capture && <Capture state={state} today={today} onClose={() => setCapture(false)} onDeposit={onDeposit} llm={llm} />}
-      {panel && <MemoryPanel state={state} today={today} llm={llm} connect={connect} mutate={mutate} replace={replace} onClose={() => setPanel(false)} />}
+      {panel && <MemoryPanel state={state} today={today} llm={llm} connect={connect} mutate={mutate} replace={replace} onClose={() => setPanel(false)} session={session} visiting={visiting} onCreated={onCreated} onLogin={onLogin} logout={logout} />}
       {drawer && <Drawer id={drawer} state={state} today={today} plan={plan} mutate={mutate} openItem={setDrawer} onClose={() => setDrawer(null)} inject={inject} complete={complete} remove={remove} startFocus={startFocus} />}
       {portal && <div className="portal fixed inset-0 z-[70] grid place-items-center px-6 text-center" style={{ '--x': portal.x + 'px', '--y': portal.y + 'px' }} aria-hidden="true"><div className="rise" style={{ animationDelay: '.2s' }}><Logo className="w-12 h-12 mx-auto breathe" /><div className="serif italic text-[28px] sm:text-[40px] font-light mt-4 max-w-2xl">{portal.title}</div></div></div>}
     </div>
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+ReactDOM.createRoot(document.getElementById('root')).render(<Root />);
 </script>
 </body>
 </html>
