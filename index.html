@@ -1,0 +1,1919 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sillage. — faites de la place à l'essentiel</title>
+<meta name="description" content="Un deuxième cerveau et un planning qui suit votre énergie. Vos données restent dans votre navigateur.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B120F'/%3E%3Cpath d='M23 7C16.5 4.5 9.5 7 10.5 11.5S22 14 21.5 20 13 29 6.5 25.5' stroke='%23C8F3D4' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  window.tailwind && (tailwind.config = { theme: { extend: {
+    colors: Object.fromEntries(['bg','surface','raised','ink','muted','line','accent','glow','lav','amber','onglow'].map(n => [n, `rgb(var(--${n}) / <alpha-value>)`])),
+    fontFamily: { serif: ['Fraunces','ui-serif','Georgia','serif'], sans: ['Inter','ui-sans-serif','system-ui','sans-serif'], mono: ['"IBM Plex Mono"','ui-monospace','Menlo','monospace'] }
+  } } });
+</script>
+<style>
+:root{--bg:11 18 15;--surface:17 27 22;--raised:27 40 33;--ink:236 242 234;--muted:146 165 153;--line:255 255 255;--accent:200 243 212;--glow:200 243 212;--onglow:14 34 22;--lav:183 182 221;--amber:220 195 154;color-scheme:dark}
+html.light{--bg:246 245 240;--surface:253 252 248;--raised:236 235 225;--ink:21 36 27;--muted:90 106 95;--line:21 36 27;--accent:43 104 66;--glow:183 232 197;--onglow:14 34 22;--lav:88 86 150;--amber:133 98 42;color-scheme:light}
+*{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:rgb(var(--bg));color:rgb(var(--ink));font-family:Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3,h4,.serif{font-family:Fraunces,ui-serif,Georgia,serif;font-optical-sizing:auto;letter-spacing:-.015em}
+button{text-align:inherit}
+:focus-visible{outline:2px solid rgb(var(--accent));outline-offset:3px}
+.magnet{transition:transform .5s cubic-bezier(.34,1.45,.5,1),opacity .5s,filter .5s,box-shadow .4s,border-color .3s}
+.rise{animation:rise .7s cubic-bezier(.22,1.2,.36,1) both}
+.pop{animation:pop .55s cubic-bezier(.34,1.56,.54,1) both}
+.drop{animation:drop .9s cubic-bezier(.3,1.5,.5,1) both}
+.pulse-soft{animation:pulseSoft 3.6s ease-in-out infinite}
+.flow{stroke-dasharray:3 17;animation:flow 2.4s linear infinite}
+.flow.slow{animation-duration:5s}
+.aurora{position:absolute;border-radius:9999px;filter:blur(90px);animation:drift 18s ease-in-out infinite alternate;pointer-events:none}
+.breathe{animation:breathe 9s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.wave{animation:wave 6s linear infinite}
+.ripple{animation:ripple 5s ease-out infinite;transform-origin:center;transform-box:fill-box}
+.float{animation:float 7s ease-in-out infinite}
+.noscroll::-webkit-scrollbar{display:none}.noscroll{scrollbar-width:none}
+.portal{background:radial-gradient(circle at var(--x) var(--y),rgb(var(--raised)),rgb(var(--bg)) 70%);animation:portal 1.5s cubic-bezier(.7,0,.2,1) both}
+@keyframes portal{0%{clip-path:circle(0 at var(--x) var(--y));opacity:1}42%{clip-path:circle(150% at var(--x) var(--y));opacity:1}72%{opacity:1}100%{clip-path:circle(150% at var(--x) var(--y));opacity:0;pointer-events:none}}
+.pebble{user-select:none;-webkit-user-select:none}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-140px) scale(1.15)}to{opacity:1;transform:none}}
+@keyframes pulseSoft{0%,100%{box-shadow:0 0 0 0 rgb(var(--glow)/.0),0 18px 50px -20px rgb(var(--glow)/.45)}50%{box-shadow:0 0 0 9px rgb(var(--glow)/.14),0 18px 60px -14px rgb(var(--glow)/.7)}}
+@keyframes flow{to{stroke-dashoffset:-200}}
+@keyframes drift{from{transform:translate(-6%,-4%) scale(1)}to{transform:translate(8%,6%) scale(1.18)}}
+@keyframes breathe{0%,100%{transform:scale(.92)}45%,55%{transform:scale(1.05)}}
+@keyframes wave{to{transform:translateX(-200px)}}
+@keyframes ripple{0%{transform:scale(.55);opacity:.7}100%{transform:scale(1.15);opacity:0}}
+@keyframes float{0%,100%{transform:translateY(-4px)}50%{transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root">
+  <p style="padding:48px 24px;font-family:Georgia,serif;font-size:22px">sillage. se met à l'eau…</p>
+</div>
+<noscript>Sillage a besoin de JavaScript.</noscript>
+
+<script id="engine">
+/* ===================== MOTEUR (fonctions pures) ===================== */
+const DAY_START = 480, DAY_END = 1110;
+const pad = n => String(n).padStart(2, '0');
+const clock = m => pad(Math.floor(m / 60)) + ':' + pad(Math.round(m % 60));
+const durLabel = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + pad(m % 60) : '');
+const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fromKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return dayKey(d); };
+const diffDays = (a, b) => Math.round((fromKey(b) - fromKey(a)) / 864e5);
+const uid = () => 'x' + Math.random().toString(36).slice(2, 9);
+const fold = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+function dueLabel(k, today) {
+  if (!k) return 'sans échéance';
+  const d = diffDays(today, k);
+  if (d < 0) return 'à renégocier';
+  if (d === 0) return "aujourd'hui";
+  if (d === 1) return 'demain';
+  if (d < 7) return fromKey(k).toLocaleDateString('fr-FR', { weekday: 'long' });
+  return fromKey(k).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+
+function energyAt(curve, m) {
+  if (m <= curve[0].m) return curve[0].v;
+  for (let i = 1; i < curve.length; i++) {
+    const a = curve[i - 1], b = curve[i];
+    if (m <= b.m) { const t = (m - a.m) / (b.m - a.m), s = t * t * (3 - 2 * t); return a.v + (b.v - a.v) * s; }
+  }
+  return curve[curve.length - 1].v;
+}
+
+const NEED = { low: 30, mid: 56, high: 78 };
+const LEVEL = { low: 0, mid: 1, high: 2 };
+const ENERGY_LABEL = { low: 'Faible', mid: 'Modérée', high: 'Élevée' };
+const fitState = (need, state) => need === state ? 'match' : LEVEL[need] > LEVEL[state] ? 'over' : 'under';
+
+function priority(t, today) {
+  let p = t.essential ? 50 : 0;
+  if (t.due) { const d = diffDays(today, t.due); p += d <= 0 ? 60 : d === 1 ? 35 : d <= 3 ? 14 : d <= 7 ? 6 : 0; }
+  if (t.bottle || t.spent) p += 8;
+  if (t.pinned) p += 40;
+  return p;
+}
+const isProtected = (t, today) => !!(t.essential || (t.due && diffDays(today, t.due) <= 1)); // jamais reporter ce qui est dû d'ici demain
+const isFlex = t => t && t.kind === 'task' && t.status === 'today' && t.fixedAt == null;
+const byId = (state, id) => state.items.find(x => x.id === id);
+
+function blocksFor(state, today) {
+  const anchors = state.items.filter(t => t.kind === 'task' && t.fixedAt != null && t.date === today && t.status === 'today')
+    .map(t => ({ id: t.id, type: 'anchor', start: t.fixedAt, end: t.fixedAt + t.duration }));
+  const breaths = state.day.breaths.map(b => ({ id: b.id, type: 'breath', start: b.at, end: b.at + b.dur, label: b.label }));
+  const events = state.day.events.map(e => ({ id: e.id, type: 'event', start: e.at, end: e.at + e.dur, label: e.label }));
+  return [...anchors, ...breaths, ...events].sort((a, b) => a.start - b.start);
+}
+
+// premier moment libre de durée `dur` à partir de `from`
+function nextFree(blocks, from, dur) {
+  let s = from;
+  for (const b of blocks) if (s < b.end && s + dur > b.start) s = b.end;
+  return s;
+}
+
+function layout(state, today, now, order = state.order) {
+  const blocks = blocksFor(state, today), placed = {}, overflow = [];
+  let cursor = Math.ceil(Math.max(now, DAY_START) / 5) * 5;
+  for (const id of order) {
+    const t = byId(state, id);
+    if (!isFlex(t)) continue;
+    const start = nextFree(blocks, cursor, t.duration);
+    if (start + t.duration > state.day.end) { overflow.push(id); continue; }
+    placed[id] = { start, end: start + t.duration };
+    cursor = start + t.duration + 5;
+  }
+  return { placed, overflow, blocks };
+}
+
+// ordonne les tâches : urgence d'abord, puis accord entre effort demandé et énergie du moment
+function compose(state, today, now, ids) {
+  const blocks = blocksFor(state, today), rest = ids.map(id => byId(state, id)).filter(isFlex), out = [];
+  let cursor = Math.ceil(Math.max(now, DAY_START) / 5) * 5;
+  while (rest.length) {
+    let best = null, bestScore = -1e9, bestStart = 0;
+    const earliest = Math.min(...rest.map(t => nextFree(blocks, cursor, t.duration)));
+    for (const t of rest) {
+      const s = nextFree(blocks, cursor, t.duration);
+      if (s > earliest + 20 || s + t.duration > state.day.end) continue;
+      const level = energyAt(state.day.curve, s + t.duration / 2);
+      const gap = NEED[t.energy] - level;
+      const peak = t.energy === 'high' && level >= 75 ? 25 : 0; // le gros morceau va au pic d'énergie
+      const score = priority(t, today) + peak - (gap > 0 ? gap * 1.6 : -gap * .5) - (s - earliest);
+      if (score > bestScore) { best = t; bestScore = score; bestStart = s; }
+    }
+    if (!best) {
+      const t = rest.filter(x => nextFree(blocks, cursor, x.duration) + x.duration <= state.day.end).sort((a, b) => priority(b, today) - priority(a, today))[0];
+      if (!t) { out.push(...rest.sort((a, b) => priority(b, today) - priority(a, today)).map(x => x.id)); break; }
+      best = t; bestStart = nextFree(blocks, cursor, t.duration);
+    }
+    out.push(best.id); rest.splice(rest.indexOf(best), 1); cursor = bestStart + best.duration + 5;
+  }
+  return out;
+}
+
+function defer(state, id, today, reason) {
+  const t = byId(state, id);
+  Object.assign(t, { status: 'sas', reason, returnDate: addDays(today, 1), pinned: false });
+  state.order = state.order.filter(x => x !== id);
+}
+
+function reasonFor(t, kind, today) {
+  if (kind === 'tired' && t.energy === 'high') return "Elle demande une belle énergie et la vôtre redescend. Elle vous attendra reposée.";
+  if (!t.due) return "Aucune échéance : elle peut attendre sans rien vous coûter.";
+  if (diffDays(today, t.due) >= 2) return `Échéance ${dueLabel(t.due, today)} : il reste une vraie marge.`;
+  return "La place manque aujourd'hui. Je la remets devant vous demain matin.";
+}
+
+// retire les moins prioritaires jusqu'à ce que la journée tienne
+function fitDay(state, today, now, kind, keep = []) {
+  const gone = [];
+  for (;;) {
+    state.order = compose(state, today, now, state.order);
+    const { overflow } = layout(state, today, now);
+    if (!overflow.length) break;
+    const candidates = state.order.map(id => byId(state, id))
+      .filter(t => isFlex(t) && !isProtected(t, today) && !keep.includes(t.id))
+      .sort((a, b) => priority(a, today) - priority(b, today) || b.duration - a.duration);
+    if (!candidates.length) break;
+    // si une seule tâche à reporter suffit, choisir celle qui libère assez de place
+    const need = byId(state, overflow[0]).duration;
+    const low = priority(candidates[0], today);
+    const t = candidates.find(c => priority(c, today) === low && c.duration >= need) || candidates[0];
+    defer(state, t.id, today, reasonFor(t, kind, today));
+    gone.push(t.id);
+  }
+  return gone;
+}
+
+const DISRUPTIONS = {
+  call:    { label: 'Un appel qui s\'éternise', hint: '30 min, maintenant', dur: 30, block: 'Appel imprévu' },
+  meeting: { label: 'Une réunion surprise', hint: '1 h à caser', dur: 60, block: 'Réunion surprise' },
+  urgent:  { label: 'Une urgence client', hint: '2 h, tout s\'arrête', dur: 120, block: 'Urgence client' },
+  tired:   { label: 'Un vrai coup de fatigue', hint: 'L\'énergie retombe' },
+  early:   { label: 'Je dois partir à 16 h', hint: 'La journée raccourcit' }
+};
+
+// renvoie l'état intermédiaire (l'imprévu tombe), l'état final et le récit des choix
+function disrupt(source, kind, today, now) {
+  const mid = structuredClone(source), spec = DISRUPTIONS[kind];
+  const from = Math.ceil(Math.max(now, DAY_START) / 5) * 5;
+  const before = layout(source, today, now).placed;
+  if (spec.dur) {
+    // l'imprévu se glisse autour des rendez-vous et des respirations
+    let left = spec.dur, cursor = from, part = 0;
+    while (left > 0 && cursor < mid.day.end) {
+      const blocks = blocksFor(mid, today);
+      cursor = nextFree(blocks, cursor, 5);
+      const next = blocks.find(b => b.start >= cursor);
+      const len = Math.min(left, (next ? next.start : mid.day.end) - cursor);
+      if (len <= 0) break;
+      mid.day.events.push({ id: uid(), at: cursor, dur: len, label: spec.block + (part++ ? ' (suite)' : '') });
+      left -= len; cursor += len;
+    }
+  }
+  if (kind === 'tired') {
+    mid.day.curve = mid.day.curve.map(p => p.m >= from - 60 ? { m: p.m, v: Math.max(8, Math.round(p.v * (p.m < from + 200 ? .55 : .75))) } : p);
+    mid.day.breaths.push({ id: uid(), at: nextFree(blocksFor(mid, today), from, 20), dur: 20, label: 'Pause sans écran' });
+    mid.energy = 'low';
+  }
+  if (kind === 'early') mid.day.end = Math.min(mid.day.end, Math.max(960, from + 60));
+  mid.day.recomposed = true;
+
+  const final = structuredClone(mid);
+  const gone = [];
+  if (kind === 'tired') {
+    for (const id of [...final.order]) {
+      const t = byId(final, id);
+      if (isFlex(t) && t.energy === 'high' && !isProtected(t, today) && !(t.due && diffDays(today, t.due) <= 1)) {
+        defer(final, id, today, reasonFor(t, kind, today)); gone.push(id);
+      }
+    }
+  }
+  gone.push(...fitDay(final, today, now, kind));
+  const after = layout(final, today, now);
+
+  const journal = [];
+  const anchors = after.blocks.filter(b => b.type === 'anchor' && b.end > now).length;
+  const breaths = final.day.breaths.filter(b => b.at + b.dur > now).length;
+  journal.push({ icon: 'Shield', text: `${anchors} rendez-vous et ${breaths} respirations restent à leur place. Je ne les grignote pas.` });
+  const first = final.order.map(id => byId(final, id)).find(t => isProtected(t, today) && after.placed[t.id]);
+  if (first) journal.push({ icon: 'Flag', text: `« ${first.title} » reste dans le courant, à ${clock(after.placed[first.id].start)} : ${first.due && diffDays(today, first.due) <= 1 ? 'échéance ' + dueLabel(first.due, today) : 'vous l\'avez marquée essentielle'}.` });
+  const moved = Object.keys(after.placed).filter(id => before[id] && Math.abs(before[id].start - after.placed[id].start) >= 10);
+  if (moved.length) journal.push({ icon: 'Shuffle', text: `${moved.length} intention${moved.length > 1 ? 's glissent' : ' glisse'} plus loin, placée${moved.length > 1 ? 's' : ''} selon l'énergie qu'il vous restera.` });
+  for (const id of gone) journal.push({ icon: 'Feather', text: `« ${byId(final, id).title} » rejoint le Sas. ${byId(final, id).reason}` });
+  if (!gone.length) journal.push({ icon: 'Check', text: 'Tout tient encore. Rien à reporter.' });
+  if (after.overflow.length) journal.push({ icon: 'Info', text: `L'essentiel déborde : ${after.overflow.map(id => '« ' + byId(final, id).title + ' »').join(', ')}. À vous de choisir : réduire, déléguer ou prévenir.` });
+  return { mid, final, journal };
+}
+
+// pose une nouvelle intention : dans le courant si elle peut, sinon à l'horizon
+function deposit(source, item, today, now) {
+  const state = structuredClone(source);
+  state.items.push(item);
+  if (item.kind !== 'task') return { state, journal: [], where: 'brain' };
+  if (item.fixedAt != null) {
+    item.status = item.date === today ? 'today' : 'later';
+    if (item.status !== 'today') return { state, journal: [], where: 'later' };
+    state.order = compose(state, today, now, state.order);
+    fitDay(state, today, now, 'new');
+    return { state, journal: [], where: 'river' };
+  }
+  const urgent = item.essential || (item.due && diffDays(today, item.due) <= 1);
+  if (item.due && diffDays(today, item.due) > 3) { item.status = 'later'; return { state, journal: [], where: 'later' }; }
+  item.status = 'today';
+  // on insère sans bousculer l'ordre choisi : la meilleure place selon l'énergie
+  let best = null;
+  for (let i = 0; i <= state.order.length; i++) {
+    const order = [...state.order.slice(0, i), item.id, ...state.order.slice(i)];
+    const l = layout(state, today, now, order);
+    if (l.overflow.length || !l.placed[item.id]) continue;
+    const gap = NEED[item.energy] - energyAt(state.day.curve, l.placed[item.id].start + item.duration / 2);
+    const score = -(gap > 0 ? gap * 1.6 : -gap * .5) - (urgent ? l.placed[item.id].start / 12 : 0);
+    if (!best || score > best.score) best = { score, order };
+  }
+  if (best) { state.order = best.order; return { state, journal: [], where: 'river' }; }
+  state.order.push(item.id);
+  if (urgent) {
+    const gone = fitDay(state, today, now, 'new', [item.id]);
+    if (layout(state, today, now).placed[item.id]) {
+      return { state, where: 'river', journal: [
+        { icon: 'Flag', text: `« ${item.title} » est urgente : je lui fais de la place.` },
+        ...gone.map(id => ({ icon: 'Feather', text: `« ${byId(state, id).title} » rejoint le Sas. ${byId(state, id).reason}` }))
+      ] };
+    }
+  }
+  const back = structuredClone(source);
+  back.items.push({ ...item, status: 'sas', returnDate: addDays(today, 1), reason: "Plus de créneau assez long aujourd'hui : elle revient demain." });
+  return { state: back, journal: [], where: 'full' };
+}
+
+/* ---------- Compréhension d'une pensée en français ---------- */
+const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const NUM = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4 };
+
+function parseThought(input, today, projects) {
+  const raw = input.trim().replace(/\s+/g, ' ');
+  let s = ' ' + raw.replace(/’/g, "'") + ' ';
+  const out = { raw, kind: 'task', title: '', projectId: null, duration: null, durationStated: false, energy: null, due: null, dueTime: null, moment: null, fixedAt: null, essential: false, people: [], steps: [] };
+  const take = (re, fn) => { const m = s.match(re); if (m) { fn(m); s = s.replace(m[0], ' '); } return !!m; };
+  const E = '(?![a-zà-ÿ])';
+
+  take(/^ ?(idée|idee) ?:? /i, () => out.kind = 'idea') || take(/^ ?(note|à retenir|retenir) ?:? /i, () => out.kind = 'note');
+  if (/^ ?et si /i.test(s)) out.kind = 'idea';
+  take(/#([\p{L}\d-]+)/u, m => out.tag = m[1].replace(/-/g, ' '));
+
+  // sous-tâches : « et penser à … », « sans oublier de … », « puis … »
+  const stepRe = /[,;.]? (?:et )?(?:aussi )?(?:penser à|pense à|sans oublier de|ne pas oublier de|n'oublie pas de|puis) ([^,;.]+)/i;
+  let m;
+  while (out.kind === 'task' && (m = s.match(stepRe))) { out.steps.push({ t: cap(m[1].trim()), done: false }); s = s.replace(m[0], ' '); }
+
+  // énergie exprimée
+  take(new RegExp("[,;]? (?:et )?(?:ça |cela |qui )?(?:va )?(?:me |m')?(?:demande|demandera|demander|prend|prendra|nécessite|faut)r?a? (beaucoup|pas mal|énormément|un peu|peu|pas trop) d'énergie", 'i'), m => out.energy = /^(un peu|peu|pas trop)$/i.test(m[1]) ? 'low' : 'high');
+  if (!out.energy) take(new RegExp("[,;]? (?:ça |c'est )?(?:très |assez )?(exigeant|difficile|costaud|un gros morceau|au calme|concentration)" + E, 'i'), () => out.energy = 'high');
+  if (!out.energy) take(new RegExp("[,;]? (?:ça |c'est )?(?:très |assez |plutôt )?(facile|rapide|tranquille|léger|peu d'énergie)" + E, 'i'), () => out.energy = 'low');
+
+  // heure limite ou rendez-vous
+  take(/ avant (\d{1,2}) ?h ?(\d{2})?(?![a-z0-9])/i, m => out.dueTime = +m[1] * 60 + +(m[2] || 0));
+  take(/ (?:à|vers) (\d{1,2}) ?h ?(\d{2})?(?![a-z0-9])/i, m => out.fixedAt = +m[1] * 60 + +(m[2] || 0));
+
+  // durée
+  const about = '(?:(?:pendant |pour )?(?:environ |à peu près |à la louche )?)';
+  const setDur = v => { out.duration = v; out.durationStated = true; };
+  take(new RegExp('[,;]? ' + about + '(?:une|1) heure et demie', 'i'), () => setDur(90)) ||
+  take(new RegExp('[,;]? ' + about + '(?:une )?demi[- ]heure', 'i'), () => setDur(30)) ||
+  take(new RegExp("[,;]? " + about + "un quart d'heure", 'i'), () => setDur(15)) ||
+  take(new RegExp('[,;]? ' + about + '(\\d{1,2}) ?(?:h|heures?) ?(\\d{2})?(?![a-z0-9à-ÿ])', 'i'), m => setDur(+m[1] * 60 + +(m[2] || 0))) ||
+  take(new RegExp('[,;]? ' + about + '(\\d{1,3}) ?(?:min|minutes|mn)' + E, 'i'), m => setDur(+m[1])) ||
+  take(new RegExp('[,;]? ' + about + '(une|deux|trois|quatre) heures?' + E, 'i'), m => setDur(NUM[m[1].toLowerCase()] * 60));
+
+  // échéance
+  const pre = '(?:(?:pour|avant|d\'ici|à rendre) )?';
+  const moment = '(?: (matin|après-midi|soir))?';
+  const setMoment = v => { if (v) out.moment = v.toLowerCase(); };
+  take(new RegExp('[,;]? ' + pre + "après[- ]demain" + moment + E, 'i'), m => { out.due = addDays(today, 2); setMoment(m[1]); }) ||
+  take(new RegExp('[,;]? ' + pre + "demain" + moment + E, 'i'), m => { out.due = addDays(today, 1); setMoment(m[1]); }) ||
+  take(new RegExp('[,;]? ' + pre + "(?:aujourd'hui|ce (matin|soir)|cet (après-midi))" + E, 'i'), m => { out.due = today; setMoment(m[1] || m[2]); }) ||
+  take(new RegExp('[,;]? ' + pre + '(?:le )?(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)(?: (prochain))?' + moment + E, 'i'), m => {
+    let d = (WEEKDAYS.indexOf(m[1].toLowerCase()) - fromKey(today).getDay() + 7) % 7;
+    if (d === 0 && m[2]) d = 7;
+    out.due = addDays(today, d); setMoment(m[3]);
+  }) ||
+  take(new RegExp('[,;]? ' + pre + 'dans (\\d+) jours', 'i'), m => out.due = addDays(today, +m[1])) ||
+  take(new RegExp('[,;]? ' + pre + '(?:la )?semaine prochaine', 'i'), () => out.due = addDays(today, 7));
+  if ((out.fixedAt != null || out.dueTime != null) && !out.due) out.due = today;
+
+  take(new RegExp("[,;]? (?:c'est )?(?:très )?(urgent|important|essentiel|impératif|absolument)" + E, 'i'), () => out.essential = true);
+
+  // titre
+  s = s.replace(/^\s*(?:bon,? |alors,? )?(?:je dois|il faut que je|il faudrait|il faut|faut que je|je voudrais|j'aimerais|je vais|je veux|penser à|pense à|à faire ?:?)\s+/i, ' ')
+    .replace(/\s+([,;.])/g, '$1').replace(/([,;])\s*(?=[,;.])/g, '').replace(/\s+/g, ' ')
+    .replace(/^[\s,;.:-]+|[\s,;.:-]+$/g, '').replace(/[\s,]+(et|pour|avant|ça|qui)$/i, '');
+  out.title = cap(s) || cap(raw);
+
+  // personnes : un prénom après « à », « avec », « appeler »…
+  const NOT = new Set([...WEEKDAYS, 'lyon', 'paris', 'nova', 'studio']);
+  const source = raw + ' ';
+  for (const p of source.matchAll(/(?:[Àà]|[Aa]vec|[Aa]ppeler|[Vv]oir|[Rr]elancer|[Cc]hez)\s+(\p{Lu}[\p{Ll}-]{2,})/gu)) if (!NOT.has(p[1].toLowerCase()) && !out.people.includes(p[1])) out.people.push(p[1]);
+
+  // projet
+  const hay = fold(raw);
+  if (out.tag) {
+    const hit = projects.find(p => fold(p.name).includes(fold(out.tag)));
+    if (hit) out.projectId = hit.id; else out.newProject = cap(out.tag);
+  } else {
+    let score = 0;
+    for (const p of projects) {
+      const n = (p.keywords || []).filter(k => new RegExp('(^|[^a-z])' + fold(k) + 's?([^a-z]|$)').test(hay)).length;
+      if (n > score) { score = n; out.projectId = p.id; }
+    }
+  }
+
+  const verbHigh = /^(préparer|rédiger|écrire|concevoir|finaliser|construire|imaginer|analyser|étudier)/i.test(out.title);
+  const verbLow = /^(envoyer|appeler|répondre|payer|réserver|ranger|trier|confirmer|acheter|imprimer|relancer)/i.test(out.title);
+  out.energyStated = !!out.energy;
+  out.energy = out.energy || (verbHigh ? 'high' : verbLow ? 'low' : 'mid');
+  out.duration = Math.max(5, Math.min(480, out.duration || (verbHigh ? 60 : verbLow ? 15 : 30)));
+  return out;
+}
+
+const loadOf = (energy, duration) => energy === 'high' ? (duration >= 75 ? 5 : 4) : energy === 'mid' ? (duration >= 60 ? 4 : 3) : (duration >= 40 ? 2 : 1);
+
+/* ---------- Deuxième cerveau ---------- */
+function related(item, state) {
+  const out = [];
+  for (const x of state.items) {
+    if (x.id === item.id) continue;
+    const why = [];
+    let score = 0;
+    if ((item.links || []).includes(x.id) || (x.links || []).includes(item.id)) { why.push('relié par vous'); score += 9; }
+    const who = (item.people || []).filter(p => (x.people || []).includes(p));
+    if (who.length) { why.push('parle de ' + who.join(', ')); score += 3; }
+    if (item.projectId && x.projectId === item.projectId) { why.push('même projet'); score += 2; }
+    if (score) out.push({ item: x, why: why[0], score });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+
+/* ---------- Démo ---------- */
+const DEFAULT_CURVE = [{ m: 480, v: 50 }, { m: 600, v: 92 }, { m: 720, v: 70 }, { m: 840, v: 36 }, { m: 960, v: 66 }, { m: 1110, v: 32 }];
+
+function newDay(today) {
+  return { date: today, end: DAY_END, curve: DEFAULT_CURVE.map(p => ({ ...p })), events: [], recomposed: false,
+    breaths: [{ id: 'b1', at: 645, dur: 15, label: 'Thé et fenêtre ouverte' }, { id: 'b2', at: 750, dur: 60, label: 'Déjeuner loin de l\'écran' }, { id: 'b3', at: 990, dur: 15, label: 'Dix pas dehors' }] };
+}
+
+function demoState(today) {
+  const d = n => addDays(today, n);
+  const task = (id, title, projectId, duration, load, energy, extra = {}) => ({ id, kind: 'task', title, projectId, duration, load, energy, status: 'today', due: null, essential: false, fixedAt: null, people: [], steps: [], files: [], links: [], note: '', ...extra });
+  const note = (id, kind, title, projectId, note_, extra = {}) => ({ id, kind, title, projectId, note: note_, people: [], links: [], ...extra });
+  const steps = (...a) => a.map(t => ({ t, done: false }));
+  const state = {
+    v: 2, theme: 'dark', memory: { examples: [], times: [] }, energy: 'high', clockMode: 'demo', demoNow: 555, focusId: null, timer: null, day: newDay(today),
+    projects: [
+      { id: 'nova', name: 'Client Nova', keywords: ['nova', 'client', 'présentation', 'proposition', 'devis'] },
+      { id: 'studio', name: 'Refonte Studio', keywords: ['studio', 'site', 'page d\'accueil', 'maquette', 'design', 'logo'] },
+      { id: 'atelier', name: 'Atelier de mars', keywords: ['atelier', 'contrat', 'salle', 'lettre', 'newsletter'] },
+      { id: 'perso', name: 'Vie perso', keywords: ['train', 'facture', 'médecin', 'maman', 'courses', 'papa', 'impôts'] }
+    ],
+    items: [
+      task('t1', 'Finaliser la présentation client', 'nova', 90, 5, 'high', { due: d(1), essential: true, people: ['Sarah'], links: ['n1', 'n2', 'i1'], steps: steps('Relire les retours de Sarah', 'Resserrer à 12 diapos', 'Glisser le chiffrage avant les visuels'), files: ['Nova_proposition_v3.key', 'Grille_tarifaire.xlsx'] }),
+      task('t2', 'Relire le contrat de la salle', 'atelier', 30, 3, 'mid', { due: d(0), links: ['n4'], steps: steps('Surligner la clause d\'annulation', 'Noter les deux questions à poser'), files: ['Contrat_salle_mars.pdf'] }),
+      task('t3', 'Répondre à Camille sur le budget', 'atelier', 15, 2, 'low', { due: d(0), essential: true, people: ['Camille'], links: ['n3'], steps: steps('Tenir en une page') }),
+      task('t4', 'Esquisser la nouvelle page d\'accueil', 'studio', 60, 4, 'high', { due: d(5), links: ['n5', 'i3'], steps: steps('Une phrase, une image', 'Tester le mode clair'), files: ['Studio_wireframes.fig'] }),
+      task('t5', 'Écrire la lettre de fin d\'année', 'atelier', 45, 3, 'mid', { due: d(3), links: ['i2'], steps: steps('Trois souvenirs de l\'année', 'Une invitation pour mars') }),
+      task('t6', 'Trier les factures du trimestre', 'perso', 45, 2, 'low', { steps: steps('Photographier les tickets') }),
+      task('t7', 'Réserver le train pour Lyon', 'perso', 10, 1, 'low', { due: d(2), links: ['n6'] }),
+      task('t8', 'Lire l\'article sur le design calme', 'studio', 25, 1, 'low', { links: ['i3'] }),
+      task('a1', 'Point d\'équipe', 'studio', 30, 2, 'mid', { fixedAt: 660, date: today }),
+      task('a2', 'Appel avec Sarah', 'nova', 30, 3, 'mid', { fixedAt: 900, date: today, people: ['Sarah'], links: ['n1'] }),
+      task('l1', 'Préparer le déroulé de l\'atelier', 'atelier', 90, 4, 'high', { status: 'later', due: d(9), links: ['i2', 'n3'] }),
+      task('l2', 'Prendre rendez-vous chez le médecin', 'perso', 10, 1, 'low', { status: 'later' }),
+      note('n1', 'note', 'Retours de Sarah sur la v2', 'nova', 'Elle veut le chiffrage avant les visuels. Douze diapos maximum, et un exemple concret en ouverture.', { people: ['Sarah'] }),
+      note('n2', 'note', 'Chiffres clés du trimestre', 'nova', 'Demandes entrantes en hausse de 18 %. Délai moyen de réponse : 2 jours au lieu de 5.'),
+      note('n3', 'note', 'Camille aime les budgets courts', 'atelier', 'Une page, trois lignes par poste, le total en haut.', { people: ['Camille'] }),
+      note('n4', 'note', 'Clause d\'annulation à vérifier', 'atelier', 'La version reçue retient 50 % à moins de 30 jours. Demander 15 jours.'),
+      note('n5', 'note', 'Palette : ivoire et sauge', 'studio', 'Fond ivoire, encre vert profond, un seul accent lumineux.'),
+      note('n6', 'note', 'Préférences de voyage', 'perso', 'Côté fenêtre, retour après 18 h.'),
+      note('i1', 'idea', 'Ouvrir sur une histoire client', 'nova', 'Commencer par la matinée d\'une personne avant et après, plutôt que par l\'agence.', { links: ['n1'] }),
+      note('i2', 'idea', 'Une lettre depuis les coulisses', 'atelier', 'Montrer la préparation : le carnet, la salle vide, les doutes.'),
+      note('i3', 'idea', 'Une phrase et beaucoup d\'air', 'studio', 'La page d\'accueil dit une seule chose. Le reste se découvre.', { links: ['n5'] }),
+      note('i4', 'idea', 'Marcher pendant les points à deux', 'perso', 'Tester avec Camille en janvier.', { people: ['Camille'] })
+    ],
+    order: ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8']
+  };
+  state.order = compose(state, today, state.demoNow, state.order);
+  return state;
+}
+
+// nouveau jour : le Sas revient dans le courant, les imprévus s'effacent
+function rollover(state, today) {
+  if (state.day.date === today) return state;
+  state.day = newDay(today);
+  state.day.breaths.forEach(b => b.id = uid());
+  for (const t of state.items) {
+    if (t.kind !== 'task') continue;
+    if (t.fixedAt != null) { if (t.status !== 'done' && t.date < today) t.status = 'later'; else if (t.date === today) t.status = 'today'; continue; }
+    if (t.status === 'sas' && (!t.returnDate || t.returnDate <= today)) { t.status = 'today'; t.reason = ''; }
+    if (t.status === 'later' && t.due && diffDays(today, t.due) <= 2) t.status = 'today';
+  }
+  state.order = [...new Set([...state.order, ...state.items.map(t => t.id)])].filter(id => isFlex(byId(state, id)));
+  state.timer = null; state.focusId = null;
+  return state;
+}
+</script>
+
+<script id="brain">
+/* ===================== MÉMOIRE QUI APPREND ===================== */
+// Le modèle ne se réentraîne pas : c'est la mémoire qui grandit, et on la lui rappelle.
+const emptyMemory = () => ({ examples: [], times: [] });
+const STOP = new Set('les des une pour avec dans sur est que qui pas plus mon mes ton son ses leur aux ces cette dois faut faire penser aussi environ demain aujourd hui'.split(' '));
+const words = s => [...new Set(fold(s).match(/[a-z0-9]{3,}/g) || [])].filter(w => !STOP.has(w));
+function similarity(a, b) {
+  const x = words(a), y = new Set(words(b)), n = x.filter(w => y.has(w)).length;
+  return n ? n / (x.length + y.size - n) : 0;
+}
+function recall(text, memory) {
+  let best = null, score = .34;
+  for (const e of memory.examples) { const s = similarity(text, e.text); if (s >= score) { best = e; score = s; } }
+  return best;
+}
+function learn(memory, ex) {
+  memory.examples = [ex, ...memory.examples.filter(e => fold(e.text) !== fold(ex.text))].slice(0, 60);
+}
+// temps réel / temps prévu, médiane par projet (au moins deux mesures)
+function tempo(memory, projectId) {
+  const r = memory.times.filter(t => t.projectId === projectId).map(t => t.real / t.planned).sort((a, b) => a - b);
+  if (r.length < 2) return 1;
+  const m = r.length % 2 ? r[(r.length - 1) / 2] : (r[r.length / 2 - 1] + r[r.length / 2]) / 2;
+  return Math.max(.6, Math.min(1.8, m));
+}
+function personalize(p, memory, projects) {
+  const out = { ...p }, ex = recall(p.raw, memory);
+  if (ex) {
+    if (!out.projectId && !out.newProject && projects.some(x => x.id === ex.projectId)) out.projectId = ex.projectId;
+    if (!out.energyStated && ex.energy) { out.energy = ex.energy; out.energyLearned = true; }
+    if (!out.durationStated && ex.duration) { out.duration = ex.duration; out.durationLearned = true; }
+  }
+  if (!out.durationStated && !out.durationLearned) {
+    const k = tempo(memory, out.projectId);
+    if (Math.abs(k - 1) >= .15) { out.duration = Math.max(5, Math.round(out.duration * k / 5) * 5); out.durationLearned = true; }
+  }
+  return out;
+}
+
+/* ===================== IA LOCALE (Ollama) ===================== */
+const OLLAMA = 'http://localhost:11434';
+const PREFERRED = ['qwen2.5:14b', 'qwen3:14b', 'mistral-nemo:latest', 'llama3.1:8b'];
+function pickModel(models) {
+  const names = (models || []).map(m => m.name).filter(n => !/embed|bge|minilm/i.test(n));
+  return PREFERRED.find(n => names.includes(n)) || names[0] || null;
+}
+const str = { type: 'string' }, bool = { type: 'boolean' }, strs = { type: 'array', items: str };
+const obj = props => ({ type: 'object', properties: props, required: Object.keys(props) });
+const ITEM = obj({ source: str, kind: { type: 'string', enum: ['task', 'idea', 'note'] }, title: str, project: str, energy: { type: 'string', enum: ['low', 'mid', 'high'] },
+  duration_minutes: { type: 'integer' }, duration_stated: bool, due: str, essential: bool, people: strs, steps: strs, notes: str, links: strs });
+const chat = (model, system, user, format) => ({ model, stream: false, format, keep_alive: '30m', options: { temperature: .2, num_ctx: 16384 },
+  messages: [{ role: 'system', content: system }, { role: 'user', content: user }] });
+const projectOf = (projects, id) => projects.find(p => p.id === id)?.name || '';
+
+function captureRequest(model, text, { today, projects, items, memory }) {
+  const days = Array.from({ length: 14 }, (_, i) => { const k = addDays(today, i); return fromKey(k).toLocaleDateString('fr-FR', { weekday: 'long' }) + ' = ' + k + (i === 0 ? " (aujourd'hui)" : i === 1 ? ' (demain)' : ''); });
+  const known = items.filter(x => x.status !== 'done').map(x => ({ x, s: similarity(text, x.title + ' ' + (x.note || '')) + (x.projectId && words(text).some(w => fold(projectOf(projects, x.projectId)).includes(w)) ? .2 : 0) }))
+    .sort((a, b) => b.s - a.s).slice(0, 40).map(({ x }) => `${x.id} : ${x.title} (${projectOf(projects, x.projectId) || 'sans projet'})`);
+  const habits = memory.examples.slice().sort((a, b) => similarity(text, b.text) - similarity(text, a.text)).slice(0, 8)
+    .map(e => `« ${e.text} » → projet ${projectOf(projects, e.projectId) || 'aucun'}, énergie ${e.energy}, ${e.duration} min`);
+  const system = `Tu structures les pensées écrites en vrac par une personne, en français, pour son deuxième cerveau.
+Chaque intention distincte devient un élément. Ce qui sert le même résultat (« et penser à… ») reste une étape du même élément.
+- source : le passage exact du texte d'origine dont vient l'élément.
+- kind : task (à faire), idea (piste à garder), note (information à retenir).
+- title : court, à l'infinitif pour une tâche, sans date, durée ni énergie.
+- project : un des projets existants si l'élément s'y rattache clairement, sinon "".
+- energy : low (démarche, appel, rangement), mid (travail courant), high (concentration ou création exigeante).
+- duration_minutes : la durée écrite, sinon une estimation réaliste ; duration_stated dit si elle était écrite.
+- due : AAAA-MM-JJ d'après le calendrier ci-dessous, seulement si une échéance est dite, sinon "".
+- essential : vrai seulement si la personne dit que c'est urgent ou important.
+- people : les personnes nommées.
+- steps : les étapes écrites ; pour un travail d'une heure ou plus sans étapes, 2 ou 3 étapes concrètes ; sinon [].
+- notes : les précisions du texte, sans rien inventer.
+- links : identifiants des éléments existants réellement liés (3 au plus), sinon [].
+
+Calendrier :
+${days.join('\n')}
+
+Projets existants : ${projects.map(p => p.name).join(', ') || 'aucun'}.
+Éléments existants :
+${known.join('\n') || 'aucun'}
+${habits.length ? '\nHabitudes observées chez cette personne (à suivre quand le cas se ressemble) :\n' + habits.join('\n') : ''}`;
+  return chat(model, system, text, obj({ items: { type: 'array', items: ITEM } }));
+}
+
+const isDay = s => /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(fromKey(s).getTime()) && dayKey(fromKey(s)) === s;
+const text200 = v => String(v ?? '').trim().slice(0, 200);
+
+function captureResult(content, text, { today, projects, items, memory }) {
+  const data = JSON.parse(content);
+  if (!Array.isArray(data.items) || !data.items.length) throw new Error('Réponse vide.');
+  const rules = personalize(parseThought(text, today, projects), memory, projects);
+  // « et penser à… » reste une étape, même si le modèle en a fait une tâche à part
+  const extra = [];
+  const found = data.items.filter((it, i) => {
+    const step = i > 0 && rules.steps.find(s => similarity(s.t, String(it.title)) >= .5);
+    if (step) extra.push(step.t);
+    return !step;
+  });
+  if (extra.length) found[0].steps = [...(found[0].steps || []), ...extra];
+  const single = found.length === 1, ids = new Set(items.map(x => x.id));
+  return found.slice(0, 8).map(it => {
+    const kind = ['task', 'idea', 'note'].includes(it.kind) ? it.kind : 'task';
+    const hit = projects.find(p => fold(p.name) === fold(String(it.project || '')));
+    let p = {
+      raw: text, kind, title: cap(text200(it.title)) || rules.title,
+      projectId: hit?.id || null, duration: Math.max(5, Math.min(480, Math.round(+it.duration_minutes) || 30)), durationStated: !!it.duration_stated,
+      energy: ['low', 'mid', 'high'].includes(it.energy) ? it.energy : 'mid', energyStated: false,
+      due: isDay(it.due) ? it.due : null, dueTime: null, fixedAt: null, moment: null, essential: !!it.essential,
+      people: (it.people || []).map(text200).filter(Boolean).slice(0, 5),
+      steps: (it.steps || []).map(text200).filter(Boolean).slice(0, 8).map(t => ({ t, done: false })),
+      notes: String(it.notes || '').slice(0, 2000),
+      links: (it.links || []).map(l => String(l).split(/[ :]/)[0].replace(/[\[\]]/g, '')).filter(l => ids.has(l)).slice(0, 3)
+    };
+    // ce que les règles lisent noir sur blanc (dates, heures, durées) prime sur le modèle
+    const own = single ? rules : String(it.source || '').trim() ? parseThought(String(it.source), today, projects) : null;
+    if (own) {
+      const rules = own;
+      if (rules.due) Object.assign(p, { due: rules.due, moment: rules.moment });
+      // les heures ne viennent que des règles : le modèle en invente
+      p.fixedAt = rules.fixedAt ?? null;
+      p.dueTime = rules.dueTime ?? null;
+      if (rules.durationStated) Object.assign(p, { duration: rules.duration, durationStated: true });
+      else p.durationStated = false;
+      if (rules.energyStated) Object.assign(p, { energy: rules.energy, energyStated: true });
+      if (rules.essential) p.essential = true;
+      if (!p.projectId) p.projectId = rules.projectId;
+      if (rules.newProject) Object.assign(p, { projectId: null, newProject: rules.newProject });
+    }
+    if ((p.fixedAt != null || p.dueTime != null) && !p.due) p.due = today;
+    return personalize(p, memory, projects);
+  });
+}
+
+function askRequest(model, question, { today, items, projects }) {
+  const chosen = items.length <= 80 ? items
+    : items.slice().sort((a, b) => similarity(question, b.title + ' ' + (b.note || '')) - similarity(question, a.title + ' ' + (a.note || ''))).slice(0, 80);
+  const state = { today: 'au programme du jour', sas: 'reporté à demain', later: 'plus tard', done: 'fait' };
+  const lines = chosen.map(x => [x.id, { task: 'tâche', note: 'note', idea: 'idée' }[x.kind], projectOf(projects, x.projectId) || 'sans projet', x.title,
+    x.due ? 'échéance ' + x.due + ' (' + dueLabel(x.due, today) + ')' : 'sans échéance', x.essential ? 'essentiel' : '', x.fixedAt != null ? 'rendez-vous à ' + clock(x.fixedAt) : '', state[x.status] || '', (x.people || []).join(', '), (x.note || '').slice(0, 300),
+    (x.steps || []).map(s => (s.done ? 'fait : ' : 'à faire : ') + s.t).join(' ; ')].filter(Boolean).join(' | '));
+  const system = `Tu es le deuxième cerveau de cette personne. Réponds en français, en la vouvoyant, en 2 à 5 phrases concrètes, uniquement à partir des éléments ci-dessous. Si l'information n'y est pas, dis-le simplement. Seuls une échéance proche ou la mention « essentiel » rendent une chose urgente, pas sa présence au programme du jour. Mets dans sources les identifiants des éléments utilisés, et ne les écris pas dans la réponse. Nous sommes le ${today}.
+Éléments :
+${lines.join('\n') || 'aucun'}`;
+  return chat(model, system, question, obj({ answer: str, sources: strs }));
+}
+
+async function ollama(path, body, signal) {
+  const r = await fetch(OLLAMA + path, body ? { method: 'POST', body: JSON.stringify(body), signal } : { signal });
+  if (!r.ok) throw new Error('Ollama a répondu ' + r.status);
+  return r.json();
+}
+
+/* ---------- Vos données ---------- */
+function blankState(today, theme) {
+  return { v: 2, own: true, theme, energy: 'mid', clockMode: 'real', demoNow: 555, focusId: null, timer: null, day: newDay(today), projects: [], items: [], order: [], memory: emptyMemory() };
+}
+function readBackup(textContent, today) {
+  const s = JSON.parse(textContent);
+  if (!s || s.v !== 2 || !Array.isArray(s.items) || !Array.isArray(s.projects) || !Array.isArray(s.order) || !s.day?.curve || !Array.isArray(s.day.breaths)) throw new Error('Ce fichier n\'est pas une sauvegarde Sillage.');
+  s.memory = { ...emptyMemory(), ...s.memory }; s.own = true; s.timer = null; s.aiOptIn = false;
+  return rollover(s, today);
+}
+</script>
+
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script>window.react = window.React;</script>
+<script crossorigin src="https://unpkg.com/lucide-react@0.469.0/dist/umd/lucide-react.min.js"></script>
+<script crossorigin src="https://unpkg.com/@babel/standalone@7.29.21/babel.min.js"></script>
+<script>
+  if (!window.React || !window.ReactDOM || !window.LucideReact || !window.Babel)
+    document.getElementById('root').innerHTML = '<p style="padding:48px 24px;font-family:Georgia,serif;font-size:20px">sillage. n\'a pas pu charger React, Lucide ou Babel.<br>Vérifiez la connexion internet, puis rechargez la page. Vos données restent dans ce navigateur.</p>';
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } = React;
+const Icon = ({ n, className = 'w-4 h-4', ...p }) => { const C = LucideReact[n] || LucideReact.Circle; return <C className={'shrink-0 ' + className} strokeWidth={1.6} aria-hidden="true" {...p} />; };
+const cx = (...a) => a.filter(Boolean).join(' ');
+const KEY = 'sillage.v2';
+const realNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Logo = ({ className }) => <svg viewBox="0 0 32 32" className={className} fill="none" stroke="rgb(var(--accent))" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M23 7C16.5 4.5 9.5 7 10.5 11.5S22 14 21.5 20 13 29 6.5 25.5" /></svg>;
+
+const btn = 'inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium transition duration-300 active:scale-95';
+const BTN = {
+  primary: cx(btn, 'bg-glow text-onglow hover:brightness-105 shadow-[0_10px_34px_-12px_rgb(var(--glow)/.8)]'),
+  soft: cx(btn, 'border border-line/10 bg-line/[0.04] text-ink hover:bg-line/[0.09]'),
+  ghost: cx(btn, 'text-muted hover:text-ink')
+};
+const card = 'rounded-[28px] border border-line/[0.07] bg-surface/80 backdrop-blur-xl';
+const eyebrow = 'text-[11px] uppercase tracking-[0.16em] text-muted';
+
+const projectName = (state, id) => state.projects.find(p => p.id === id)?.name;
+const KIND = { task: { label: 'Intention', icon: 'Target' }, note: { label: 'Note', icon: 'FileText' }, idea: { label: 'Idée', icon: 'Lightbulb' } };
+const ENERGY_ICON = { low: 'BatteryLow', mid: 'BatteryMedium', high: 'BatteryFull' };
+const Load = ({ n }) => <span className="inline-flex gap-[3px] items-center" title={'Charge mentale ' + n + ' sur 5'} aria-label={'Charge mentale ' + n + ' sur 5'}>{[1, 2, 3, 4, 5].map(i => <i key={i} className={cx('w-[5px] h-[5px] rounded-full bg-current', i > n && 'opacity-20')} />)}</span>;
+
+function whyNow(t, state, today, now) {
+  if (t.fixedAt != null) return "c'est votre rendez-vous.";
+  const parts = [];
+  if (t.due && diffDays(today, t.due) <= 1) parts.push('son échéance est ' + dueLabel(t.due, today));
+  if (fitState(t.energy, state.energy) === 'match') parts.push('elle correspond à votre énergie ' + ENERGY_LABEL[state.energy].toLowerCase());
+  if (t.bottle) parts.push('vous l\'aviez laissée en cours');
+  if (!parts.length) parts.push(energyAt(state.day.curve, now) >= NEED[t.energy] - 8 ? 'vous avez l\'élan pour elle à cette heure' : 'c\'est la suivante dans votre courant');
+  return parts.slice(0, 2).join(' et ') + '.';
+}
+
+// les 3 meilleures actions « là, maintenant », selon l'énergie déclarée
+function bestNow(state, today) {
+  return state.order.map(id => byId(state, id)).filter(isFlex)
+    .map((t, i) => ({ t, score: priority(t, today) + ({ match: 60, under: 8, over: -70 })[fitState(t.energy, state.energy)] - i * 3 }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, state.energy === 'low' ? 2 : 3).map(x => x.t)
+    .filter(t => fitState(t.energy, state.energy) !== 'over');
+}
+
+/* ================= Barre supérieure ================= */
+const VIEWS = [['now', 'CircleDot', 'Maintenant'], ['flow', 'Waves', 'Courant'], ['brain', 'Orbit', 'Constellation']];
+
+function EnergySwitch({ value, onChange }) {
+  const i = LEVEL[value];
+  return (
+    <div role="radiogroup" aria-label="Énergie du moment" className="relative grid grid-cols-3 rounded-full border border-line/10 bg-line/[0.03] p-1 text-[12px]">
+      <span className="absolute top-1 bottom-1 left-1 rounded-full bg-raised magnet" style={{ width: 'calc((100% - 8px)/3)', transform: `translateX(${i * 100}%)` }} />
+      {['low', 'mid', 'high'].map(k => (
+        <button key={k} role="radio" aria-checked={value === k} onClick={() => onChange(k)} className={cx('relative flex items-center justify-center gap-1.5 px-3 py-1.5 transition', value === k ? 'text-ink' : 'text-muted')}>
+          <Icon n={ENERGY_ICON[k]} className="w-3.5 h-3.5" />{ENERGY_LABEL[k]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TopBar({ view, setView, openCapture, state, setEnergy, toggleTheme, reset, openPanel, llm }) {
+  return (
+    <header className="sticky top-0 z-40 border-b border-line/[0.06] bg-bg/80 backdrop-blur-xl">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-3">
+        <div className="flex items-center gap-2.5 mr-auto lg:mr-6">
+          <Logo className="w-7 h-7" /><span className="serif text-[22px] leading-none">sillage.</span>
+        </div>
+        <nav aria-label="Dimensions" className="hidden md:flex items-center gap-1 mr-auto">
+          {VIEWS.map(([v, icon, label]) => (
+            <button key={v} onClick={() => setView(v)} aria-current={view === v ? 'page' : undefined} className={cx(btn, view === v ? 'bg-raised text-accent' : 'text-muted hover:text-ink')}><Icon n={icon} />{label}</button>
+          ))}
+          <button onClick={openCapture} className={cx(btn, 'text-muted hover:text-ink')}><Icon n="Plus" />Capture <kbd className="hidden xl:inline font-mono text-[10px] border border-line/15 rounded-md px-1.5">⌘K</kbd></button>
+        </nav>
+        <div className="hidden lg:block"><EnergySwitch value={state.energy} onChange={setEnergy} /></div>
+        <button onClick={openPanel} className="relative p-2 rounded-full text-muted hover:text-ink hover:bg-line/5" title="Mémoire, IA locale et données" aria-label="Mémoire, IA locale et données"><Icon n="Brain" />{llm && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent" />}</button>
+        <button onClick={toggleTheme} className="p-2 rounded-full text-muted hover:text-ink hover:bg-line/5" title="Clair ou sombre" aria-label="Basculer clair ou sombre"><Icon n={state.theme === 'light' ? 'Moon' : 'Sun'} /></button>
+        <button onClick={reset} className="p-2 rounded-full text-muted hover:text-ink hover:bg-line/5" title="Réinitialiser la démo" aria-label="Réinitialiser la démo"><Icon n="RotateCcw" /></button>
+      </div>
+      <div className="lg:hidden px-4 pb-3 flex justify-center"><EnergySwitch value={state.energy} onChange={setEnergy} /></div>
+    </header>
+  );
+}
+
+function BottomNav({ view, setView, openCapture }) {
+  return (
+    <nav aria-label="Dimensions" className="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 border-t border-line/[0.07] bg-bg/90 backdrop-blur-xl p-2 gap-1">
+      {[...VIEWS.slice(0, 2), ['capture', 'Plus', 'Capture'], VIEWS[2]].map(([v, icon, label]) => (
+        <button key={v} onClick={() => v === 'capture' ? openCapture() : setView(v)} className={cx('flex flex-col items-center gap-1 rounded-2xl py-1.5 text-[10.5px]', view === v ? 'bg-raised text-accent' : 'text-muted')}><Icon n={icon} className="w-[18px] h-[18px]" />{label}</button>
+      ))}
+    </nav>
+  );
+}
+
+/* ================= Maintenant : le sanctuaire ================= */
+function Orb({ progress, running, label, sub }) {
+  const y = 232 - progress * 190;
+  const wave = `M-200 ${y} q50 -10 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 V300 H-200 Z`;
+  const blob = 'M140 22C206 18 262 72 260 138C258 210 208 262 138 258C70 254 18 208 22 138C26 70 76 26 140 22Z';
+  return (
+    <div className="relative w-[240px] h-[240px] sm:w-[290px] sm:h-[290px] mx-auto">
+      <svg viewBox="0 0 280 280" className="w-full h-full overflow-visible">
+        <defs>
+          <clipPath id="orbclip"><path d={blob} /></clipPath>
+          <radialGradient id="orbg" cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="rgb(var(--glow))" stopOpacity=".28" /><stop offset="1" stopColor="rgb(var(--glow))" stopOpacity=".03" /></radialGradient>
+        </defs>
+        <g className="breathe">
+          <path d={blob} fill="none" stroke="rgb(var(--accent))" strokeOpacity=".16" strokeWidth="18" />
+          <path d={blob} fill="url(#orbg)" stroke="rgb(var(--accent))" strokeOpacity=".55" strokeWidth="1.2" />
+          <g clipPath="url(#orbclip)">
+            <path className="wave" d={wave} fill="rgb(var(--glow))" fillOpacity=".22" style={{ transition: 'd 1s' }} />
+            <path className="wave" d={wave} fill="rgb(var(--glow))" fillOpacity=".16" style={{ animationDuration: '9s', animationDirection: 'reverse' }} transform="translate(-60 8)" />
+          </g>
+        </g>
+      </svg>
+      <div className="absolute inset-0 grid place-content-center text-center">
+        <div className="serif text-[34px] sm:text-[40px] font-light leading-none">{label}</div>
+        <div className="text-xs text-muted mt-2">{sub}</div>
+        {running && <Breath />}
+      </div>
+    </div>
+  );
+}
+function Breath() {
+  const [inh, set] = useState(true);
+  useEffect(() => { const i = setInterval(() => set(v => !v), 4500); return () => clearInterval(i); }, []);
+  return <div key={String(inh)} className="rise text-[11px] uppercase tracking-[0.2em] text-accent mt-3">{inh ? 'inspirez' : 'expirez'}</div>;
+}
+
+function Context({ t, state, today, mutate, openItem, focusMode }) {
+  const rel = related(t, state).slice(0, 7);
+  const next = (t.steps || []).findIndex(s => !s.done);
+  const [closed, setClosed] = useState({});
+  const isOpen = id => focusMode ? !closed[id] : !!closed[id];
+  const notes = rel.filter(r => r.item.kind === 'note'), ideas = rel.filter(r => r.item.kind === 'idea'), tasks = rel.filter(r => r.item.kind === 'task' && r.item.status !== 'done').slice(0, 3);
+  const section = (title, children) => <div className="mt-5"><div className={eyebrow}>{title}</div><div className="mt-2 space-y-2">{children}</div></div>;
+  const refCard = r => (
+    <div key={r.item.id} className="rounded-2xl bg-line/[0.035] border border-line/[0.06] overflow-hidden">
+      <button onClick={() => setClosed({ ...closed, [r.item.id]: !closed[r.item.id] })} aria-expanded={isOpen(r.item.id)} className="w-full flex items-start gap-3 p-3 hover:bg-line/[0.03]">
+        <Icon n={KIND[r.item.kind].icon} className={cx('w-4 h-4 mt-0.5', r.item.kind === 'idea' ? 'text-lav' : 'text-muted')} />
+        <span className="flex-1 min-w-0"><span className="block text-[13.5px]">{r.item.title}</span><span className="block text-[11px] text-muted">{r.why}</span></span>
+        <Icon n="ChevronDown" className={cx('w-4 h-4 text-muted transition', isOpen(r.item.id) && 'rotate-180')} />
+      </button>
+      {isOpen(r.item.id) && <div className="rise px-3 pb-3 pl-10 text-[13px] leading-relaxed text-muted">{r.item.note || 'Pas encore de détail.'}</div>}
+    </div>
+  );
+  return (
+    <aside className={cx(card, 'p-5 sm:p-6 rise noscroll', focusMode && 'lg:max-h-[calc(100vh-64px)] lg:overflow-y-auto lg:sticky lg:top-8')} style={{ animationDelay: '.15s' }} aria-label="Contexte préparé par votre deuxième cerveau">
+      <div className="flex items-center gap-2"><Icon n="Sparkles" className="w-4 h-4 text-lav" /><h3 className="text-[19px]">Votre deuxième cerveau a préparé</h3></div>
+      <p className="text-[12.5px] text-muted mt-1">Tout est là. Vous n'avez rien à chercher.</p>
+      {t.bottle && <div className="mt-4 rounded-2xl border border-accent/40 p-4"><div className={eyebrow}>Le mot que vous vous étiez laissé</div><p className="serif italic text-[17px] mt-1">« {t.bottle.text} »</p></div>}
+      {(t.steps || []).length > 0 && section('Sous-étapes', <>
+        {t.steps.map((s, i) => (
+          <label key={i} className={cx('flex items-start gap-3 rounded-2xl p-3 cursor-pointer transition', i === next ? 'bg-glow text-onglow' : 'bg-line/[0.035]')}>
+            <input type="checkbox" className="mt-1 accent-[#2b6842]" checked={s.done} onChange={() => mutate(d => { const x = byId(d, t.id).steps[i]; x.done = !x.done; })} />
+            <span className={cx('text-[13.5px]', s.done && 'line-through opacity-50')}>{i === next && <b className="block text-[10px] uppercase tracking-[0.16em] opacity-70">Premier pas</b>}{s.t}</span>
+          </label>
+        ))}
+      </>)}
+      {notes.length > 0 && section('Notes liées', notes.map(refCard))}
+      {ideas.length > 0 && section('Idées qui peuvent servir', ideas.map(refCard))}
+      {(t.files || []).length > 0 && section("Documents (noms d'exemple)", <div className="flex flex-wrap gap-2">{t.files.map(f => <span key={f} className="inline-flex items-center gap-1.5 rounded-full border border-line/10 px-3 py-1 text-[12px] font-mono text-muted"><Icon n="Paperclip" className="w-3.5 h-3.5" />{f}</span>)}</div>)}
+      {!focusMode && tasks.length > 0 && section('Intentions voisines', tasks.map(r => <button key={r.item.id} onClick={() => openItem(r.item.id)} className="w-full flex items-center gap-3 rounded-2xl p-2.5 hover:bg-line/[0.04]"><Icon n="Link2" className="w-4 h-4 text-muted" /><span className="flex-1 text-[13px]">{r.item.title}</span><span className="text-[11px] text-muted">{r.why}</span></button>))}
+      <div className="mt-5">
+        <div className={eyebrow}>Vos notes en cours de route</div>
+        <textarea value={t.note || ''} onChange={e => { const v = e.target.value; mutate(d => { byId(d, t.id).note = v; }, false); }} placeholder="Écrivez ici, c'est gardé." rows="3" className="mt-2 w-full rounded-2xl bg-line/[0.035] border border-line/[0.06] p-3 text-[13.5px] outline-none focus:border-accent/40 resize-y" />
+      </div>
+    </aside>
+  );
+}
+
+function Sanctuary({ state, today, now, plan, mutate, complete, openItem, setView, immersive, setImmersive, openCapture, say, startFocus }) {
+  const [, tick] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const [bottle, setBottle] = useState('');
+  const [done, setDone] = useState(false);
+  useEffect(() => { const i = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(i); }, []);
+
+  const current = plan.blocks.find(b => b.start <= now && b.end > now);
+  const best = bestNow(state, today);
+  const chosen = state.focusId && byId(state, state.focusId);
+  const t = chosen && chosen.status !== 'done' ? chosen
+    : current?.type === 'anchor' ? byId(state, current.id)
+    : best[0] || byId(state, state.order[0]);
+  const timer = state.timer && t && state.timer.id === t.id ? state.timer : null;
+  const running = !!timer?.since;
+  const elapsed = timer ? timer.base + (timer.since ? (Date.now() - timer.since) / 1000 : 0) : (t?.spent || 0);
+  const total = t ? t.duration * 60 : 1;
+  const left = Math.round(total - elapsed);
+  const mmss = x => pad(Math.floor(x / 60)) + ':' + pad(Math.floor(x % 60));
+
+  const pause = () => mutate(d => { d.timer = { id: t.id, base: elapsed, since: null }; byId(d, t.id).spent = Math.round(elapsed); }, false);
+  const finish = () => { setDone(true); setTimeout(() => { setDone(false); setImmersive(false); complete(t.id); }, reduced() ? 0 : 650); };
+  const change = () => {
+    const list = state.order.map(id => byId(state, id)).filter(isFlex);
+    const i = list.findIndex(x => x.id === t.id);
+    const n = list[(i + 1) % list.length];
+    mutate(d => { d.focusId = n.id; d.timer = null; }, false);
+  };
+  const leave = () => {
+    const text = bottle.trim();
+    mutate(d => { const x = byId(d, t.id); x.spent = Math.round(elapsed); if (text) x.bottle = { text, at: Date.now() }; d.timer = null; });
+    setLeaving(false); setBottle(''); setImmersive(false);
+    say(text ? 'Votre mot vous attendra au retour. Partez tranquille.' : 'Vous pouvez y aller. Rien ne se perd.');
+  };
+
+  if (!t) return (
+    <main className="max-w-xl mx-auto px-6 py-28 text-center rise">
+      <h2 className="text-4xl">La mer est calme.</h2>
+      <p className="text-muted mt-3">Rien ne vous attend. C'est un résultat, pas un vide à remplir.</p>
+      <button onClick={openCapture} className={cx(BTN.primary, 'mt-8')}><Icon n="Plus" />Déposer une pensée</button>
+    </main>
+  );
+
+  return (
+    <main className="relative min-h-[calc(100vh-68px)] overflow-hidden">
+      <div className="aurora w-[620px] h-[620px] -top-40 -left-32 bg-glow/[0.16]" />
+      <div className="aurora w-[520px] h-[520px] bottom-0 right-0 bg-lav/[0.12]" style={{ animationDelay: '-7s' }} />
+      {state.energy === 'low' && <div className="aurora w-[500px] h-[500px] top-40 left-1/3 bg-amber/[0.09]" />}
+      <div className={cx('relative mx-auto px-4 sm:px-6 py-8 sm:py-12 grid gap-8 items-start transition-all duration-700', immersive ? 'max-w-[1180px] lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]' : 'max-w-[1240px] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]')}>
+        <section className={cx('text-center transition-all duration-700', done && 'opacity-0 scale-95')} aria-label="Intention en cours">
+          <div className={eyebrow}>Maintenant · {clock(now)} · une seule intention</div>
+          <h2 key={t.id} className="rise text-[34px] sm:text-[54px] font-light leading-[1.08] mt-4 mx-auto max-w-2xl">{t.title}</h2>
+          <p className="serif italic text-muted text-[17px] mt-3">Parce que {whyNow(t, state, today, now)}</p>
+          <div className="my-8"><Orb progress={Math.min(1, elapsed / total)} running={running}
+            label={timer || elapsed > 0 ? (left >= 0 ? mmss(left) : '+' + mmss(-left)) : durLabel(t.duration)}
+            sub={running ? (left >= 0 ? 'à votre rythme' : 'au-delà du prévu, aucun souci') : elapsed > 0 ? 'en pause, tout est gardé' : 'devant vous, sans compte à rebours'} /></div>
+          {leaving ? (
+            <div className={cx(card, 'max-w-md mx-auto p-5 text-left rise')}>
+              <h3 className="text-xl">Une bouteille à la mer</h3>
+              <p className="text-[13px] text-muted mt-1">Un mot à votre futur vous : où en êtes-vous, quel est le prochain geste ?</p>
+              <textarea autoFocus value={bottle} onChange={e => setBottle(e.target.value)} rows="3" className="mt-3 w-full rounded-2xl bg-line/[0.04] border border-line/10 p-3 text-sm outline-none" placeholder="Le plan est posé, reprendre à la diapo budget." />
+              <div className="flex gap-2 justify-end mt-3"><button onClick={() => setLeaving(false)} className={BTN.ghost}>Rester</button><button onClick={leave} className={BTN.primary}>Confier et sortir</button></div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap justify-center gap-2">
+              {running ? <button onClick={pause} className={BTN.soft}><Icon n="Pause" />Pause</button>
+                : <button onClick={e => startFocus(t.id, e)} className={cx(BTN.primary, 'px-7 py-3 text-sm group')}>{elapsed > 0 ? 'Reprendre' : 'Commencer'}<Icon n="ArrowRight" className="w-4 h-4 transition-transform group-hover:translate-x-1" /></button>}
+              <button onClick={finish} className={BTN.soft}><Icon n="Check" />Terminé</button>
+              {running || elapsed > 0 ? <button onClick={() => setLeaving(true)} className={BTN.soft}><Icon n="LogOut" />Je dois décrocher</button>
+                : <button onClick={change} className={BTN.ghost}><Icon n="Shuffle" />Autre intention</button>}
+              <button onClick={() => setImmersive(!immersive)} className={BTN.ghost}><Icon n={immersive ? 'Minimize2' : 'Maximize2'} />{immersive ? 'Quitter l\'immersion' : 'Immersion'}</button>
+            </div>
+          )}
+          {!immersive && <div className="mt-8 text-[13px] text-muted">
+            {current?.type === 'breath' && <p className="mb-2 text-accent">C'est un temps de respiration : {current.label.toLowerCase()}. L'intention peut attendre {clock(current.end)}.</p>}
+            <button onClick={() => setView('flow')} className="inline-flex items-center gap-1.5 hover:text-ink">Voir la suite dans le Courant <Icon n="ArrowRight" className="w-3.5 h-3.5" /></button>
+          </div>}
+        </section>
+        <Context key={t.id + immersive} t={t} state={state} today={today} mutate={mutate} openItem={openItem} focusMode={immersive} />
+      </div>
+    </main>
+  );
+}
+
+/* ================= Le Courant ================= */
+const PX = 2.9, LEFT = 36;
+const xOf = m => LEFT + (m - DAY_START) * PX;
+const midOf = m => 292 + 24 * Math.sin((m - DAY_START) / 105);
+const MULT = { low: .68, mid: 1, high: 1.16 };
+const halfOf = (curve, energy, m) => Math.max(36, Math.min(150, 34 + energyAt(curve, m) * MULT[energy] * .98));
+
+function smooth(pts) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i - 1] || pts[i], b = pts[i], c = pts[i + 1], e = pts[i + 2] || c;
+    d += ` C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6},${c[1] - (e[1] - b[1]) / 6} ${c[0]},${c[1]}`;
+  }
+  return d;
+}
+
+function riverLayout(state, today, plan) {
+  const list = [];
+  for (const [id, p] of Object.entries(plan.placed)) list.push({ key: id, type: 'task', t: byId(state, id), ...p });
+  for (const b of plan.blocks) if (b.type === 'anchor') list.push({ key: b.id, type: 'anchor', t: byId(state, b.id), ...b });
+  for (const b of plan.blocks) if (b.type === 'event') list.push({ key: b.id, type: 'event', ...b });
+  for (const t of state.items) if (t.kind === 'task' && t.status === 'done' && t.doneDate === today && t.fixedAt == null) list.push({ key: t.id, type: 'done', t, start: t.doneAt - t.duration, end: t.doneAt });
+  list.sort((a, b) => a.start - b.start);
+  const right = { 0: -1e9, '-1': -1e9, 1: -1e9 };
+  return list.map(it => {
+    const w = Math.max((it.end - it.start) * PX - 8, 122);
+    const h = it.type === 'done' ? 64 : it.type === 'event' ? 118 : 74 + (it.t.load || 2) * 19;
+    const x = Math.max(4, Math.min(xOf(it.start), xOf(DAY_END) - w + 60));
+    let lane = [0, 1, -1].find(l => right[l] <= x - 6); // en bas d'abord : la rive haute porte les poignées
+    if (lane === undefined) lane = [0, 1, -1].sort((a, b) => right[a] - right[b])[0];
+    right[lane] = x + w;
+    const y = midOf((it.start + it.end) / 2) + lane * 134 - h / 2;
+    return { ...it, x, y, w, h };
+  });
+}
+
+const contextOf = (t, state) => related(t, state).filter(r => r.item.kind !== 'task');
+
+function CtxBadge({ t, state, ctx, className }) {
+  const n = contextOf(t, state).length;
+  if (!n) return null;
+  return (
+    <button type="button" data-ctx={t.id} aria-label={n + ' notes ou idées liées à ' + t.title} aria-expanded={ctx.openId === t.id}
+      onPointerEnter={e => e.pointerType === 'mouse' && ctx.open(t.id, e.currentTarget, false)}
+      onPointerLeave={e => e.pointerType === 'mouse' && ctx.leave()}
+      onClick={e => { e.stopPropagation(); ctx.toggle(t.id, e.currentTarget); }}
+      className={cx('inline-flex items-center gap-1 rounded-full border border-lav/50 bg-bg text-ink px-2 h-6 text-[11px] font-mono hover:scale-110 transition', className)}>
+      <Icon n="Orbit" className="w-3 h-3 text-lav" />{n}
+    </button>
+  );
+}
+
+function CtxPopover({ pop, state, ctx, openItem, showInBrain }) {
+  const t = pop && byId(state, pop.id);
+  if (!t) return null;
+  return (
+    <div role="dialog" aria-label={'Contexte connecté à ' + t.title} onPointerEnter={ctx.stay} onPointerLeave={ctx.leave}
+      className="pop fixed z-[45] w-[310px] max-h-[340px] overflow-y-auto noscroll rounded-[24px] border border-lav/30 bg-surface shadow-2xl px-3 pb-3" style={pop.style}>
+      <div className="sticky top-0 z-10 bg-surface flex items-center gap-2 px-1 pt-3 pb-1"><Icon n="Orbit" className="w-4 h-4 text-lav" /><span className={eyebrow}>Contexte connecté</span><button onClick={ctx.close} className="ml-auto p-1 text-muted hover:text-ink" aria-label="Fermer le contexte"><Icon n="X" className="w-3.5 h-3.5" /></button></div>
+      {contextOf(t, state).map((r, i) => (
+        <button key={r.item.id} onClick={() => { ctx.close(); openItem(r.item.id); }} className="rise block w-full mt-2 rounded-2xl bg-line/[0.04] hover:bg-line/[0.09] p-3" style={{ animationDelay: i * .05 + 's' }}>
+          <span className="flex items-center gap-2 text-[13px] font-medium"><Icon n={KIND[r.item.kind].icon} className={cx('w-3.5 h-3.5', r.item.kind === 'idea' ? 'text-lav' : 'text-amber')} />{r.item.title}</span>
+          <span className="clamp3 text-[12px] text-muted mt-1 leading-relaxed">{r.item.note}</span>
+          <span className="block text-[10.5px] text-muted/80 mt-1">{r.why}</span>
+        </button>
+      ))}
+      <button onClick={() => { ctx.close(); showInBrain(t.id); }} className="flex items-center gap-1.5 mt-3 px-2 text-[12px] text-accent">Voir dans la Constellation<Icon n="ArrowRight" className="w-3.5 h-3.5" /></button>
+    </div>
+  );
+}
+
+function useContextPopover() {
+  const [pop, setPop] = useState(null);
+  const timer = useRef(null);
+  const stay = () => clearTimeout(timer.current);
+  const place = (id, el, pinned) => {
+    const r = el.getBoundingClientRect(), x = Math.max(12, Math.min(innerWidth - 322, r.left + r.width / 2 - 155));
+    const below = r.bottom + 350 < innerHeight || r.top < 360;
+    stay(); setPop({ id, pinned, style: below ? { left: x, top: r.bottom + 8 } : { left: x, bottom: innerHeight - r.top + 8 } });
+  };
+  const close = () => { stay(); setPop(null); };
+  useEffect(() => {
+    if (!pop) return;
+    const out = e => { if (!e.target.closest?.('[role="dialog"],[data-ctx]')) close(); };
+    const esc = e => e.key === 'Escape' && close();
+    const scroll = e => { if (!e.target.closest?.('[role="dialog"]')) close(); };
+    addEventListener('pointerdown', out); addEventListener('keydown', esc); addEventListener('scroll', scroll, true);
+    return () => { removeEventListener('pointerdown', out); removeEventListener('keydown', esc); removeEventListener('scroll', scroll, true); };
+  }, [pop]);
+  return {
+    pop, openId: pop?.id, stay, close,
+    open: (id, el, pinned) => { if (!(pop?.pinned && pop.id === id)) place(id, el, pinned); },
+    toggle: (id, el) => pop?.id === id && pop.pinned ? close() : place(id, el, true),
+    leave: () => { stay(); timer.current = setTimeout(() => setPop(p => p?.pinned ? p : null), 260); }
+  };
+}
+
+function River({ state, today, now, plan, best, mutate, openItem, snapshot, sasRef, deferByHand, ctx, startFocus }) {
+  const scroller = useRef(null), stage = useRef(null), drag = useRef(null), handle = useRef(null);
+  const [hover, setHover] = useState(null);
+  const curve = state.day.curve;
+  const items = riverLayout(state, today, plan);
+  const samples = []; for (let m = DAY_START; m <= DAY_END; m += 30) samples.push(m);
+  const top = samples.map(m => [xOf(m), midOf(m) - halfOf(curve, state.energy, m)]);
+  const bot = samples.map(m => [xOf(m), midOf(m) + halfOf(curve, state.energy, m)]);
+  const center = samples.map(m => [xOf(m), midOf(m)]);
+  const area = smooth(top) + ' L' + bot.slice().reverse()[0].join(',') + smooth(bot.slice().reverse()).replace(/^M[^C]+/, ' ') + ' Z';
+  const width = xOf(DAY_END) + 80;
+
+  useEffect(() => { scroller.current.scrollLeft = Math.max(0, xOf(now) - 70); }, []);
+
+  const onDown = (e, it) => {
+    if (it.type !== 'task' || e.button !== 0 || e.pointerType === 'touch') return;
+    ctx.close();
+    drag.current = { id: it.key, x: e.clientX, y: e.clientY, el: e.currentTarget.parentElement, btn: e.currentTarget, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMove = e => {
+    const d = drag.current; if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 6) return;
+    d.moved = true;
+    d.el.style.transition = 'none'; d.el.style.zIndex = 30;
+    d.el.style.transform = `translate(${dx}px,${dy}px) rotate(${Math.max(-4, Math.min(4, dx / 40))}deg) scale(1.04)`;
+    const r = sasRef.current?.getBoundingClientRect();
+    if (r) sasRef.current.dataset.over = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+  };
+  const onUp = (e, it) => {
+    const d = drag.current; drag.current = null;
+    if (!d) return;
+    if (!d.moved) return;
+    d.btn.dataset.dragged = '1';
+    const reset = () => { d.el.style.transition = ''; d.el.style.transform = ''; d.el.style.zIndex = ''; };
+    const over = sasRef.current?.dataset.over === 'true';
+    if (sasRef.current) sasRef.current.dataset.over = false;
+    snapshot(); reset();
+    if (over) return deferByHand(d.id);
+    const time = DAY_START + (e.clientX - stage.current.getBoundingClientRect().left - LEFT) / PX;
+    mutate(s => {
+      const rest = s.order.filter(id => id !== d.id);
+      let i = rest.findIndex(id => { const p = plan.placed[id]; return p && (p.start + p.end) / 2 > time; });
+      if (i < 0) i = rest.length;
+      rest.splice(i, 0, d.id); s.order = rest;
+    }, true, 'Courant réorganisé.', true);
+  };
+  const click = (e, it) => {
+    if (e.currentTarget.dataset.dragged) { delete e.currentTarget.dataset.dragged; return; }
+    if (it.t) openItem(it.key);
+  };
+
+  const pull = (e, i) => {
+    const y = e.clientY - stage.current.getBoundingClientRect().top, m = curve[i].m;
+    const v = Math.round(Math.max(8, Math.min(100, (midOf(m) - y - 34) / (.98 * MULT[state.energy]))));
+    mutate(s => { s.day.curve[i].v = v; }, false);
+  };
+
+  return (
+    <div ref={scroller} style={{ overflowX: 'auto', overflowY: 'hidden' /* en ligne : le défilement initial ne doit pas attendre Tailwind */ }} className="noscroll rounded-[32px] border border-line/[0.07] bg-surface/50" aria-label="La rivière du jour">
+      <div ref={stage} className="relative h-[588px]" style={{ width }}>
+        <svg className="absolute inset-0" width={width} height="588" aria-hidden="true">
+          <defs>
+            <linearGradient id="riv" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="rgb(var(--glow))" stopOpacity={state.energy === 'low' ? .07 : .12} />
+              <stop offset=".5" stopColor="rgb(var(--glow))" stopOpacity={state.energy === 'high' ? .26 : .17} />
+              <stop offset="1" stopColor="rgb(var(--lav))" stopOpacity=".1" />
+            </linearGradient>
+          </defs>
+          <path d={area} fill="url(#riv)" style={{ transition: 'd .7s cubic-bezier(.34,1.3,.5,1)' }} />
+          <path d={smooth(top)} fill="none" stroke="rgb(var(--accent))" strokeOpacity=".45" strokeWidth="1.5" />
+          <path d={smooth(bot)} fill="none" stroke="rgb(var(--accent))" strokeOpacity=".18" strokeWidth="1.5" />
+          {[-.55, -.2, .25, .6].map((k, i) => <path key={k} className={cx('flow', (i % 2 || state.energy === 'low') && 'slow')} d={smooth(center.map(([x, y], j) => [x, y + k * halfOf(curve, state.energy, samples[j])]))} fill="none" stroke="rgb(var(--accent))" strokeOpacity=".28" strokeWidth="1.6" strokeLinecap="round" />)}
+          {Array.from({ length: 11 }, (_, i) => DAY_START + i * 60).map(m => <g key={m}><line x1={xOf(m)} y1="555" x2={xOf(m)} y2="562" stroke="rgb(var(--muted))" strokeOpacity=".5" /><text x={xOf(m)} y="576" textAnchor="middle" fontSize="11" fill="rgb(var(--muted))" fontFamily="IBM Plex Mono, monospace">{clock(m)}</text></g>)}
+        </svg>
+
+        {plan.blocks.filter(b => b.type === 'breath').map(b => {
+          const mid = midOf(b.start), h = Math.max(150, halfOf(curve, state.energy, b.start) * 2 + 18), w = Math.max(48, (b.end - b.start) * PX);
+          return (
+            <div key={b.id} data-flip={b.id} className={cx('absolute grid place-items-center rounded-[999px] border border-dashed border-accent/45 text-accent magnet', state.energy === 'low' && 'bg-glow/[0.14]')} style={{ left: xOf(b.start), top: mid - h / 2, width: w, height: h }} title={'Respiration protégée : ' + b.label}>
+              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{[0, 1.6, 3.2].map(d => <ellipse key={d} className="ripple" style={{ animationDelay: d + 's' }} cx="50" cy="50" rx="44" ry="44" fill="none" stroke="rgb(var(--accent))" strokeOpacity=".5" vectorEffect="non-scaling-stroke" />)}</svg>
+              <div className="relative flex flex-col items-center gap-2"><Icon n="Wind" /><span className="text-[10px] uppercase tracking-[0.18em] [writing-mode:vertical-rl] rotate-180 whitespace-nowrap">respiration</span><Icon n="Shield" className="w-3.5 h-3.5 opacity-60" /></div>
+            </div>
+          );
+        })}
+
+        <div className="absolute top-0 bottom-[34px] left-0 pointer-events-none bg-bg/40" style={{ width: xOf(now) }} />
+        <div className="absolute top-3 bottom-[34px] w-px bg-accent/70 pointer-events-none z-10" style={{ left: xOf(now), boxShadow: '0 0 14px rgb(var(--glow))' }}>
+          <span className="absolute -top-1 left-2 whitespace-nowrap rounded-full bg-glow text-onglow px-2.5 py-0.5 text-[11px] font-mono">{clock(now)}</span>
+        </div>
+
+        {items.map(it => {
+          const t = it.t, rank = it.type === 'task' ? best.findIndex(b => b.id === it.key) : -1;
+          const fit = it.type === 'task' ? fitState(t.energy, state.energy) : null;
+          const active = it.start <= now && it.end > now && it.type !== 'done';
+          const muted = fit === 'over' ? 'opacity-30 blur-[1.6px] saturate-50 hover:opacity-100 hover:blur-0' : fit === 'under' && rank < 0 ? 'opacity-55 hover:opacity-100' : '';
+          if (it.type === 'event') return (
+            <div key={it.key} data-flip={it.key} className="absolute drop flex flex-col justify-center px-5 border border-lav/40 bg-raised text-ink z-[5]" style={{ left: it.x, top: it.y, width: it.w, height: it.h, borderRadius: '42% 58% 46% 54% / 56% 44% 56% 44%' }}>
+              <span className="flex items-center gap-2 text-[13px] font-medium"><Icon n="CloudLightning" className="w-4 h-4 text-lav" />{it.label}</span>
+              <span className="text-[11px] font-mono text-muted mt-1">{clock(it.start)} · {durLabel(it.end - it.start)}</span>
+            </div>
+          );
+          if (it.type === 'done') return (
+            <button key={it.key} data-flip={it.key} onClick={() => openItem(it.key)} className="absolute flex items-center gap-2 px-4 rounded-full border border-line/10 bg-bg/70 text-muted text-[12px] opacity-60" style={{ left: it.x, top: it.y, width: it.w, height: it.h }}><Icon n="Check" className="w-4 h-4 text-accent" /><span className="clamp2">{t.title}</span></button>
+          );
+          const anchor = it.type === 'anchor';
+          return (
+            <div key={it.key} data-flip={it.key} className={cx('absolute magnet z-[6] hover:z-[20]', muted)} style={{ left: it.x, top: it.y, width: it.w, height: it.h }}>
+              <button
+                onPointerDown={e => onDown(e, it)} onPointerMove={onMove} onPointerUp={e => onUp(e, it)} onPointerCancel={e => onUp(e, it)}
+                onClick={e => click(e, it)} onMouseEnter={() => setHover(it.key)} onMouseLeave={() => setHover(null)}
+                aria-label={`${t.title}, ${clock(it.start)}, ${durLabel(t.duration)}, charge ${t.load} sur 5`}
+                className={cx('pebble relative w-full h-full flex flex-col justify-center text-left px-4 py-2 border transition-[border-radius] duration-500',
+                  anchor ? 'bg-raised border-amber/60 cursor-pointer' : 'bg-raised border-line/10 cursor-grab active:cursor-grabbing hover:border-accent/50',
+                  rank === 0 && '!bg-glow !text-onglow !border-glow pulse-soft', rank > 0 && '!border-accent shadow-[0_0_30px_-8px_rgb(var(--glow)/.65)]',
+                  active && rank !== 0 && 'pulse-soft')}
+                style={{ borderRadius: hover === it.key ? '30px' : anchor ? '18px' : t.load % 2 ? '34px 48px 38px 52px' : '50px 36px 52px 34px' }}>
+                {rank >= 0 && <span className="absolute -top-2.5 -left-1 w-6 h-6 rounded-full bg-bg border border-accent text-accent grid place-items-center text-[11px] font-mono">{rank + 1}</span>}
+                <span className={cx('serif leading-tight', t.load >= 4 ? 'text-[17px]' : 'text-[14px]', it.h > 120 ? 'clamp3' : 'clamp2')}>{t.title}</span>
+                <span className="flex items-center gap-2 mt-1.5 text-[11px] font-mono opacity-70 whitespace-nowrap overflow-hidden">
+                  {anchor && <Icon n="Anchor" className="w-3 h-3 text-amber" />}{clock(it.start)} · {durLabel(t.duration)}
+                </span>
+                <span className="flex items-center gap-2 mt-1 opacity-70"><Load n={t.load} />{it.w > 170 && <span className="text-[10.5px] truncate">{projectName(state, t.projectId)}</span>}</span>
+              </button>
+              <CtxBadge t={t} state={state} ctx={ctx} className="absolute -top-3 right-2" />
+              {rank === 0 && <button onClick={e => startFocus(it.key, e)} className="group absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-ink text-bg px-3.5 h-8 text-[12px] font-medium shadow-xl hover:scale-105 transition">Commencer<Icon n="ArrowRight" className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" /></button>}
+            </div>
+          );
+        })}
+
+        {curve.map((p, i) => (
+          <button key={p.m} role="slider" aria-label={'Énergie vers ' + clock(p.m)} aria-valuemin="8" aria-valuemax="100" aria-valuenow={p.v}
+            className="absolute z-[25] w-8 h-8 -ml-4 -mt-4 grid place-items-center cursor-ns-resize touch-none group"
+            style={{ left: xOf(p.m), top: midOf(p.m) - halfOf(curve, state.energy, p.m) }}
+            onPointerDown={e => { e.preventDefault(); handle.current = i; e.currentTarget.setPointerCapture(e.pointerId); }}
+            onPointerMove={e => handle.current === i && pull(e, i)}
+            onPointerUp={() => handle.current = null}
+            onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); mutate(s => { s.day.curve[i].v = Math.max(8, Math.min(100, s.day.curve[i].v + (e.key === 'ArrowUp' ? 6 : -6))); }, false); } }}>
+            <span className="w-3 h-3 rounded-full bg-bg border-2 border-accent transition group-hover:scale-150" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Flow({ state, today, now, plan, mutate, snapshot, openItem, live, runDisruption, undo, canUndo, say, journal, onDeposit, llm, startFocus, showInBrain }) {
+  const ctx = useContextPopover();
+  const [menu, setMenu] = useState(false);
+  const sasRef = useRef(null);
+  const best = bestNow(state, today);
+  const sas = state.items.filter(t => t.status === 'sas');
+  const later = state.items.filter(t => t.kind === 'task' && t.status === 'later');
+  const overflow = plan.overflow.map(id => byId(state, id));
+  const free = (() => { const busy = Object.values(plan.placed).reduce((n, p) => n + p.end - p.start, 0) + plan.blocks.reduce((n, b) => n + Math.max(0, Math.min(b.end, state.day.end) - Math.max(b.start, now)), 0); return Math.max(0, state.day.end - now - busy); })();
+  const sentence = now >= state.day.end - 15 ? "La journée se referme. Ce qui reste vous attend, sans dette."
+    : overflow.length ? "La journée déborde un peu. Choisissons ensemble, sans drame."
+    : state.day.recomposed ? 'Journée recomposée. Elle tient, et vous aussi.'
+    : free > 30 ? `Votre journée tient, avec ${durLabel(Math.round(free / 5) * 5)} d'air.` : 'Journée bien remplie. Vos respirations restent protégées.';
+
+  const deferByHand = id => mutate(s => { defer(s, id, today, 'Vous l\'avez posée ici. Elle reviendra demain.'); }, true, 'Déposée dans le Sas. Aucun retard à rattraper.', true);
+  const recompose = () => mutate(s => { s.order = compose(s, today, now, s.order); }, true, 'Recomposé selon votre énergie.');
+  const recall = id => {
+    const trial = structuredClone(state), t = byId(trial, id);
+    Object.assign(t, { status: 'today', reason: '', pinned: true }); trial.order = [...trial.order.filter(x => x !== id), id];
+    trial.order = compose(trial, today, now, trial.order);
+    if (!layout(trial, today, now).placed[id]) return say('Plus assez de place aujourd\'hui. Elle reste au chaud.');
+    mutate(() => trial, true, 'De retour dans le courant.');
+  };
+
+  return (
+    <main className="max-w-[1320px] mx-auto px-4 sm:px-6 py-7">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="mr-auto">
+          <div className={eyebrow}>{fromKey(today).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+          <h2 className="text-[40px] sm:text-[52px] font-light leading-none mt-1">Le Courant</h2>
+          <p key={sentence} className="rise serif italic text-muted text-[17px] mt-2">{sentence}</p>
+        </div>
+        <div className="flex flex-wrap gap-2 relative">
+          {canUndo && <button onClick={undo} className={BTN.ghost}><Icon n="Undo2" />Revenir en arrière</button>}
+          <button onClick={recompose} className={BTN.soft}><Icon n="Shuffle" />Recomposer selon mon énergie</button>
+          <button onClick={() => setMenu(!menu)} aria-expanded={menu} className={BTN.primary}><Icon n="CloudLightning" />Simuler un imprévu</button>
+          {menu && <div className={cx(card, 'pop absolute left-0 sm:left-auto sm:right-0 top-full mt-2 z-40 w-[290px] p-2 !bg-surface shadow-2xl')}>
+            {Object.entries(DISRUPTIONS).map(([k, d]) => <button key={k} onClick={() => { setMenu(false); runDisruption(k); }} className="w-full rounded-2xl px-4 py-2.5 hover:bg-line/[0.06]"><span className="block text-sm">{d.label}</span><span className="block text-[11.5px] text-muted">{d.hint}</span></button>)}
+          </div>}
+        </div>
+      </div>
+
+      <div className="mt-5"><Capture inline state={state} today={today} onDeposit={onDeposit} llm={llm} /></div>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-5 mb-3 text-[12px] text-muted">
+        <span className="hidden sm:inline-flex items-center gap-1.5"><Icon n="MoveVertical" className="w-3.5 h-3.5" />Tirez la rive : plus la rivière est large, plus vous avez d'énergie</span>
+        <span className="hidden sm:inline-flex items-center gap-1.5"><Icon n="MoveHorizontal" className="w-3.5 h-3.5" />Faites glisser un galet, ou touchez-le</span>
+        <span className="hidden sm:inline">Hauteur = charge mentale</span>
+        <span className="ml-auto inline-flex items-center gap-2">
+          {state.clockMode === 'demo' ? <>Heure de démo <input type="range" aria-label="Heure de démo" min={DAY_START} max={DAY_END - 60} step="15" value={state.demoNow} onChange={e => { const v = +e.target.value; mutate(s => { s.demoNow = v; }, false); }} className="w-28 accent-[#5c9b73]" /></> : null}
+          <button onClick={live} className="underline underline-offset-4 hover:text-ink">{state.clockMode === 'demo' ? 'Suivre l\'heure réelle' : 'Revenir à l\'heure de démo'}</button>
+        </span>
+      </div>
+
+      <River state={state} today={today} now={now} plan={plan} best={best} mutate={mutate} openItem={openItem} snapshot={snapshot} sasRef={sasRef} deferByHand={deferByHand} ctx={ctx} startFocus={startFocus} />
+
+      <div className="grid lg:grid-cols-3 gap-4 mt-4">
+        <section className={cx(card, 'p-5')} aria-label="Là, maintenant">
+          <h3 className="text-[21px]">Là, maintenant</h3>
+          <p className="text-[12.5px] text-muted">Pour une énergie {ENERGY_LABEL[state.energy].toLowerCase()}. Le reste est mis en sourdine.</p>
+          <div className="mt-3 space-y-2">
+            {best.map((t, i) => (
+              <div key={state.energy + t.id} className={cx('rise flex items-center gap-3 rounded-2xl p-3', i === 0 ? 'bg-glow text-onglow' : 'bg-line/[0.035]')} style={{ animationDelay: i * .08 + 's' }}>
+                <span className="font-mono text-[12px] opacity-60">{i + 1}</span>
+                <button onClick={() => openItem(t.id)} className="flex-1 min-w-0"><span className="serif block text-[16px] leading-tight">{t.title}</span><span className="block text-[11.5px] opacity-70">{durLabel(t.duration)} · {whyNow(t, state, today, now)}</span></button>
+                <CtxBadge t={t} state={state} ctx={ctx} />
+                <button onClick={e => startFocus(t.id, e)} className={cx('group inline-flex items-center gap-1.5 rounded-full h-8 text-[12px] font-medium transition hover:scale-105', i === 0 ? 'bg-onglow text-glow px-3.5' : 'border border-line/15 w-8 justify-center')} aria-label={'Commencer ' + t.title} title="Commencer">{i === 0 && 'Commencer'}<Icon n="ArrowRight" className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" /></button>
+              </div>
+            ))}
+            {!best.length && <p className="text-[13px] text-muted py-3">Rien ne convient à cette énergie. C'est peut-être le moment de souffler.</p>}
+          </div>
+        </section>
+
+        <section ref={sasRef} className={cx(card, 'p-5 relative overflow-hidden transition data-[over=true]:border-accent data-[over=true]:scale-[1.02]')} aria-label="La Baie, sas de report doux">
+          <div className="absolute -bottom-24 -left-10 -right-10 h-44 rounded-[50%] bg-lav/[0.08]" />
+          <h3 className="text-[21px] relative flex items-center gap-2"><Icon n="Anchor" className="w-4 h-4 text-lav" />La Baie</h3>
+          <p className="text-[12.5px] text-muted relative">Sas de report doux. Mis à l'abri, pas en retard : retour demain.</p>
+          <div className="mt-3 space-y-2 relative">
+            {sas.map(t => (
+              <div key={t.id} data-flip={t.id} className="rounded-[22px] border border-lav/25 bg-surface p-3">
+                <div className="flex items-start gap-2"><button onClick={() => openItem(t.id)} className="flex-1 serif text-[15.5px] leading-tight">{t.title}</button><button onClick={() => recall(t.id)} className="text-[11.5px] rounded-full border border-line/15 px-2.5 py-1 hover:bg-line/5">Rappeler</button></div>
+                <p className="text-[12px] text-muted mt-1.5 leading-relaxed">{t.reason}</p>
+              </div>
+            ))}
+            {!sas.length && <p className="text-[13px] text-muted py-6 text-center">Vide. Vous pouvez aussi y glisser un galet.</p>}
+          </div>
+        </section>
+
+        <section className={cx(card, 'p-5')} aria-label="Pourquoi ces choix">
+          <h3 className="text-[21px]">{journal.length ? 'Pourquoi ces choix' : "L'horizon"}</h3>
+          {journal.length ? (
+            <ol className="mt-3 space-y-3">{journal.map((j, i) => <li key={j.text} className="rise flex gap-3 text-[13px] leading-relaxed" style={{ animationDelay: (.2 + i * .28) + 's' }}><Icon n={j.icon} className="w-4 h-4 mt-0.5 text-accent" /><span>{j.text}</span></li>)}</ol>
+          ) : (
+            <>
+              <p className="text-[12.5px] text-muted">Ce qui vient ensuite, sans créneau imposé.</p>
+              <div className="mt-3 space-y-1">{later.slice(0, 5).map(t => <div key={t.id} data-flip={t.id} className="flex items-center gap-3 py-1.5"><span className="w-1.5 h-1.5 rounded-full bg-muted" /><button onClick={() => openItem(t.id)} className="flex-1 text-[13.5px]">{t.title}</button><span className="text-[11px] text-muted">{t.due ? dueLabel(t.due, today) : 'quand vous voudrez'}</span></div>)}
+                {!later.length && <p className="text-[13px] text-muted py-3">Rien à l'horizon.</p>}</div>
+            </>
+          )}
+          {overflow.length > 0 && <div className="mt-4 rounded-2xl border border-amber/50 p-3"><div className={eyebrow}>À arbitrer</div>{overflow.map(t => <div key={t.id} className="flex items-center gap-2 mt-2"><button onClick={() => openItem(t.id)} className="flex-1 text-[13px]">{t.title}</button><button onClick={() => deferByHand(t.id)} className="text-[11.5px] rounded-full border border-line/15 px-2.5 py-1">Demain</button></div>)}</div>}
+        </section>
+      </div>
+      <CtxPopover pop={ctx.pop} state={state} ctx={ctx} openItem={openItem} showInBrain={showInBrain} />
+    </main>
+  );
+}
+
+/* ================= Capture universelle ================= */
+const EXAMPLES = [
+  'Je dois préparer la présentation client pour jeudi matin, environ 1h30, ça me demande beaucoup d\'énergie, et penser à envoyer un mail à Sarah',
+  'Appeler Camille à 17h, 15 minutes',
+  'Idée : une page qui respire pour le studio'
+];
+
+function toItem(p, today, projects) {
+  const item = { id: uid(), kind: p.kind, title: p.title, projectId: p.projectId, people: p.people, links: p.links || [], note: '', created: Date.now() };
+  if (p.kind !== 'task') return { ...item, note: p.raw };
+  return { ...item, duration: p.duration, energy: p.energy, load: loadOf(p.energy, p.duration), due: p.due, dueTime: p.dueTime, essential: p.essential, fixedAt: p.fixedAt, date: p.fixedAt != null ? (p.due || today) : undefined, moment: p.moment, note: p.notes || '', steps: p.steps, files: [], status: 'today' };
+}
+
+// l'invite s'écrit toute seule tant que la barre est vide
+function useTypewriter(active) {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    if (!active) return;
+    if (reduced()) { setText(EXAMPLES[1]); return; }
+    let phrase = 0, i = 0, wait = 0;
+    const tick = setInterval(() => {
+      const full = EXAMPLES[phrase];
+      if (i < full.length) setText(full.slice(0, ++i));
+      else if (++wait > 60) { phrase = (phrase + 1) % EXAMPLES.length; i = 0; wait = 0; }
+    }, 38);
+    return () => clearInterval(tick);
+  }, [active]);
+  return text;
+}
+
+function Capture({ state, today, onClose, onDeposit, llm, inline }) {
+  const [text, setText] = useState('');
+  const [over, setOver] = useState({});
+  const [ai, setAi] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const ref = useRef(null), abort = useRef(null);
+  const [focused, setFocused] = useState(false);
+  const typed = useTypewriter(inline && !text && !focused);
+  useEffect(() => { if (!inline) ref.current.focus(); return () => abort.current?.abort(); }, []);
+  const local = text.trim() ? personalize(parseThought(text, today, state.projects), state.memory, state.projects) : null;
+  const fromAI = ai && ai.text === text;
+  const base = fromAI ? ai.items : local ? [local] : [];
+  const list = base.map((p, n) => ({ ...p, ...over[n] }));
+
+  // l'IA locale relit dès que la frappe fait une pause, sauf si vous avez déjà corrigé une étiquette
+  useEffect(() => {
+    setBusy(false);
+    if (!llm || text.trim().length < 12 || Object.keys(over).length) return;
+    const wait = setTimeout(async () => {
+      const control = new AbortController();
+      abort.current = control; setBusy(true); setError('');
+      const context = { today, projects: state.projects, items: state.items, memory: state.memory };
+      try {
+        const data = await ollama('/api/chat', captureRequest(llm.model, text, context), control.signal);
+        setAi({ text, items: captureResult(data.message.content, text, context) });
+      } catch (e) { if (e.name !== 'AbortError') setError('L\'IA locale n\'a pas répondu. La lecture par règles reste active.'); }
+      if (abort.current === control) setBusy(false);
+    }, 900);
+    return () => { clearTimeout(wait); abort.current?.abort(); };
+  }, [text, llm]);
+
+  const submit = () => {
+    if (!list.length) return;
+    abort.current?.abort();
+    // chaque correction devient un souvenir
+    const lessons = list.filter((p, n) => ['kind', 'projectId', 'energy', 'duration'].some(k => over[n] && k in over[n]))
+      .map(p => ({ text: p.title, projectId: p.projectId, energy: p.energy, duration: p.duration }));
+    onDeposit(list, lessons);
+    if (inline) { setText(''); setOver({}); setAi(null); ref.current.blur(); }
+  };
+
+  const cycle = (k, p, n) => {
+    const next = (l, v) => l[(l.indexOf(v) + 1) % l.length];
+    const patch = {
+      kind: () => ({ kind: next(['task', 'idea', 'note'], p.kind) }),
+      projectId: () => ({ projectId: next([null, ...state.projects.map(x => x.id)], p.projectId), newProject: undefined }),
+      duration: () => ({ duration: [15, 30, 45, 60, 90, 120].find(v => v > p.duration) || 15, durationStated: true, durationLearned: false }),
+      energy: () => ({ energy: next(['low', 'mid', 'high'], p.energy), energyStated: true, energyLearned: false }),
+      due: () => ({ due: next([null, today, addDays(today, 1), addDays(today, 2), addDays(today, 7)], p.due), moment: null }),
+      essential: () => ({ essential: !p.essential })
+    }[k];
+    if (!patch) return;
+    abort.current?.abort(); setBusy(false);
+    setOver({ ...over, [n]: { ...over[n], ...patch() } });
+    ref.current.focus(); // Entrée dépose, elle ne reclique pas l'étiquette
+  };
+
+  const tag = ({ icon, label, value, k, p, n, tone = 'border-line/10', delay, id }) => (
+    <button key={id || k} onClick={() => cycle(k, p, n)} title="Cliquer pour corriger : Sillage s'en souviendra" className={cx('pop flex items-center gap-2.5 rounded-2xl border bg-line/[0.04] px-3.5 py-2 hover:bg-line/[0.09] transition', tone)} style={{ animationDelay: delay + 's' }}>
+      <Icon n={icon} className="w-4 h-4 text-lav" /><span><span className="block text-[9.5px] uppercase tracking-[0.16em] text-muted">{label}</span><span className="block text-[13px]">{value}</span></span>
+    </button>
+  );
+
+  const onChange = e => { setText(e.target.value); setOver({}); setError(''); abort.current?.abort(); };
+  const onKeyDown = e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit(); }
+    else if (e.key === 'Escape' && inline) e.currentTarget.blur();
+  };
+
+  const preview = (
+    <div aria-live="polite">
+      {list.map((p, n) => (
+        <div key={n} className="px-5 sm:px-7 pb-4">
+          <svg viewBox="0 0 300 26" preserveAspectRatio="none" className="w-full h-6" aria-hidden="true">{['M150 0C150 16 40 8 40 26', 'M150 0V26', 'M150 0C150 16 260 8 260 26'].map(d => <path key={d} d={d} className="flow" fill="none" stroke="rgb(var(--lav))" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />)}</svg>
+          <div className="serif text-center text-[19px] mb-3">{p.title}</div>
+          <div className="flex flex-wrap justify-center gap-2">
+            {p.kind === 'task' && <>
+              {tag({ k: 'energy', p, n, icon: ENERGY_ICON[p.energy], label: 'Énergie', value: ENERGY_LABEL[p.energy] + (p.energyStated ? '' : p.energyLearned ? ' · appris' : ' (supposée)'), delay: 0 })}
+              {tag({ k: 'duration', p, n, icon: 'Clock', label: 'Durée', value: (p.durationStated ? '' : '≈ ') + durLabel(p.duration) + (p.durationLearned ? ' · appris' : ''), delay: .05 })}
+            </>}
+            {tag({ k: 'projectId', p, n, icon: 'Folder', label: 'Projet', value: p.newProject ? p.newProject + ' (nouveau)' : projectName(state, p.projectId) || 'Aucun', delay: .1 })}
+            {p.kind === 'task' && <>
+              {tag({ k: 'due', p, n, icon: 'Calendar', label: 'Échéance', value: p.due ? cap(dueLabel(p.due, today)) + (p.moment ? ' ' + p.moment : '') + (p.dueTime != null ? ' avant ' + clock(p.dueTime) : '') + (p.fixedAt != null ? ' à ' + clock(p.fixedAt) : '') : 'Aucune', tone: 'border-amber/30', delay: .15 })}
+              {tag({ k: 'essential', p, n, icon: 'Flag', label: 'Priorité', value: p.essential ? 'Essentielle' : 'Souple', delay: .2 })}
+            </>}
+            {tag({ k: 'kind', p, n, icon: KIND[p.kind].icon, label: 'Nature', value: KIND[p.kind].label, delay: .25 })}
+            {p.people.map(x => tag({ k: 'none', id: 'who-' + x, p, icon: 'User', label: 'Avec', value: x, delay: .3 }))}
+            {(p.links || []).map(l => byId(state, l) && tag({ k: 'none', id: 'link-' + l, p, icon: 'Link2', label: 'Relié à', value: byId(state, l).title, tone: 'border-lav/40', delay: .35 }))}
+          </div>
+          {p.steps?.length > 0 && <div className="mt-3 space-y-1.5">{p.steps.map((s, i) => <div key={i} className="rise flex items-center gap-2 rounded-2xl bg-line/[0.04] px-4 py-2 text-[13px]"><Icon n="ListChecks" className="w-4 h-4 text-accent" /><span className="text-muted">Sous-tâche</span>{s.t}</div>)}</div>}
+        </div>
+      ))}
+    </div>
+  );
+  const actions = <button onClick={submit} disabled={!list.length} className={cx(BTN.primary, 'disabled:opacity-40')}>{list[0]?.kind === 'task' || !list.length ? 'Déposer dans le Courant' : 'Ranger dans la Constellation'}<Icon n="CornerDownLeft" /></button>;
+  const footer = (
+    <div className="flex flex-wrap items-center gap-2 border-t border-line/[0.07] px-5 sm:px-7 py-4">
+      <span className="text-[11.5px] text-muted mr-auto inline-flex items-center gap-2">
+        {busy ? <><span className="w-2 h-2 rounded-full bg-accent pulse-soft" />L'IA locale relit, sur votre machine…</>
+          : fromAI ? <><Icon n="Cpu" className="w-3.5 h-3.5 text-accent" />Relu par {llm?.model}, sur votre machine.</>
+          : 'Lecture par règles. Cliquez sur une étiquette pour la corriger. #Nom crée un projet.'}
+      </span>
+      {actions}
+    </div>
+  );
+
+  if (inline) return (
+    <section aria-label="Capture" className={cx('rounded-[28px] border bg-surface/80 backdrop-blur-xl transition duration-500 overflow-hidden', text || focused ? 'border-accent/40 shadow-[0_20px_60px_-30px_rgb(var(--glow)/.55)]' : 'border-line/[0.07]')}>
+      <div className="flex items-start gap-3 px-5 sm:px-7 py-4">
+        <Icon n="Sparkles" className="w-5 h-5 mt-1 text-accent" />
+        <textarea ref={ref} value={text} rows={text.length > 90 ? 3 : text.length > 45 ? 2 : 1} aria-label="Déposer une pensée" onChange={onChange} onKeyDown={onKeyDown} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          placeholder={focused ? 'Dites-le comme ça vient…' : typed} className="serif flex-1 min-w-0 bg-transparent outline-none resize-none text-[18px] sm:text-[20px] font-light leading-snug placeholder:text-muted/60" />
+      </div>
+      {error && <p className="px-7 pb-3 text-[12.5px] text-amber">{error}</p>}
+      {text.trim() && <div className="rise">{preview}{footer}</div>}
+    </section>
+  );
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-start justify-center overflow-y-auto p-3 sm:pt-[10vh]" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label="Capture universelle" className="pop w-full max-w-[720px] rounded-[32px] border border-line/10 bg-surface/95 shadow-[0_40px_120px_-30px_rgb(0_0_0/.7)] overflow-hidden">
+        <div className="p-5 sm:p-7 pb-3">
+          <div className="flex items-center gap-2"><span className={eyebrow}>Qu'avez-vous en tête ?</span><button onClick={onClose} className="ml-auto p-1.5 text-muted hover:text-ink" aria-label="Fermer"><Icon n="X" /></button></div>
+          <textarea ref={ref} value={text} rows="3" aria-label="Votre pensée" onChange={onChange} onKeyDown={onKeyDown}
+            placeholder="Videz votre tête, comme ça vient…" className="serif w-full bg-transparent outline-none resize-none text-[21px] sm:text-[25px] font-light leading-snug mt-2 placeholder:text-muted/60" />
+          {!text && <div className="flex flex-col gap-2 pb-2">{EXAMPLES.map(x => <button key={x} onClick={() => { setText(x); ref.current.focus(); }} className="rounded-2xl border border-dashed border-line/15 px-4 py-2 text-[13px] text-muted hover:text-ink hover:border-accent/40">{x}</button>)}</div>}
+        </div>
+        {preview}
+        {error && <p className="px-7 pb-3 text-[12.5px] text-amber">{error}</p>}
+        {footer}
+      </div>
+    </div>
+  );
+}
+
+/* ================= Demander au deuxième cerveau ================= */
+function AskBrain({ state, today, llm, openItem, openPanel }) {
+  const [q, setQ] = useState('');
+  const [res, setRes] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const abort = useRef(null);
+  useEffect(() => () => abort.current?.abort(), []);
+  const ask = async question => {
+    if (!question.trim()) return;
+    setQ(question); abort.current?.abort();
+    if (!llm) {
+      const found = state.items.map(x => ({ x, s: similarity(question, x.title + ' ' + (x.note || '') + ' ' + (x.people || []).join(' ')) })).filter(r => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 6);
+      return setRes({ answer: found.length ? 'Sans IA, je cherche par mots. Voici ce qui s\'en approche.' : 'Rien ne ressemble à ces mots dans votre cerveau.', sources: found.map(r => r.x.id) });
+    }
+    const control = new AbortController(); abort.current = control; setBusy(true); setRes(null);
+    try {
+      const data = await ollama('/api/chat', askRequest(llm.model, question, { today, items: state.items, projects: state.projects }), control.signal);
+      const out = JSON.parse(data.message.content);
+      setRes({ answer: String(out.answer || ''), sources: [...new Set((out.sources || []).map(x => String(x).replace(/[\[\]]/g, '')))].filter(id => byId(state, id)).slice(0, 6) });
+    } catch (e) { if (e.name !== 'AbortError') setRes({ answer: 'L\'IA locale n\'a pas répondu. Vérifiez qu\'Ollama tourne.', sources: [] }); }
+    if (abort.current === control) setBusy(false);
+  };
+  const first = state.items.find(x => (x.people || []).length)?.people[0];
+  const ideas = [first && `Que dois-je savoir avant de parler à ${first} ?`, 'Qu\'est-ce qui presse cette semaine ?', 'Quelles idées pourraient servir un projet ?'].filter(Boolean);
+  return (
+    <section aria-label="Demander à votre deuxième cerveau" className={cx(card, 'p-4 sm:p-5 mb-4')}>
+      <form onSubmit={e => { e.preventDefault(); ask(q); }} className="flex items-center gap-3">
+        <Icon n="Sparkles" className="w-5 h-5 text-lav" />
+        <input value={q} onChange={e => setQ(e.target.value)} aria-label="Votre question" placeholder="Demandez à votre deuxième cerveau…" className="serif flex-1 min-w-0 bg-transparent outline-none text-[18px] sm:text-[20px] font-light" />
+        <button className={BTN.soft} disabled={busy}>{busy ? 'Je cherche…' : 'Demander'}</button>
+      </form>
+      {!res && !busy && <div className="flex flex-wrap gap-2 mt-3">{ideas.map(x => <button key={x} onClick={() => ask(x)} className="rounded-full border border-dashed border-line/15 px-3 py-1 text-[12px] text-muted hover:text-ink">{x}</button>)}</div>}
+      {res && <div className="rise mt-4 border-t border-line/[0.07] pt-4" aria-live="polite">
+        <p className="serif text-[17px] leading-relaxed">{res.answer}</p>
+        <div className="flex flex-wrap gap-2 mt-3">{res.sources.map(id => { const x = byId(state, id); return x && <button key={id} onClick={() => openItem(id)} className="inline-flex items-center gap-1.5 rounded-full border border-lav/40 px-3 py-1 text-[12px] hover:bg-line/5"><Icon n={KIND[x.kind].icon} className="w-3.5 h-3.5 text-lav" />{x.title}</button>; })}</div>
+      </div>}
+      <p className="text-[11.5px] text-muted mt-3">{llm ? `${llm.model} répond sur votre machine : rien ne sort de chez vous.` : <>Recherche simple. <button onClick={openPanel} className="underline underline-offset-4">Connecter mon IA locale</button></>}</p>
+    </section>
+  );
+}
+
+/* ================= Mémoire, IA et données ================= */
+function MemoryPanel({ state, today, llm, connect, mutate, replace, onClose }) {
+  const [note, setNote] = useState('');
+  const [sure, setSure] = useState(null);
+  const [name, setName] = useState('');
+  const file = useRef(null);
+  const tempos = state.projects.map(p => ({ p, k: tempo(state.memory, p.id) })).filter(x => Math.abs(x.k - 1) >= .15);
+  const link = async () => {
+    setNote('Connexion…');
+    try { const m = await connect(); setNote(m ? '' : 'Ollama répond, mais aucun modèle n\'est installé.'); if (m) mutate(s => { s.aiOptIn = true; }, false); }
+    catch (e) { setNote('Ollama est injoignable. Lancez « ollama serve », puis réessayez.'); }
+  };
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'sillage-' + today + '.json' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const load = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { replace(readBackup(await f.text(), today), 'Sauvegarde restaurée.'); } catch (err) { setNote('Import impossible : ' + err.message); }
+  };
+  const addProject = e => {
+    e.preventDefault();
+    const n = name.trim();
+    if (!n || state.projects.some(p => fold(p.name) === fold(n))) return;
+    mutate(s => { s.projects.push({ id: uid(), name: n, keywords: [n] }); }, false); setName('');
+  };
+  const confirmThen = (key, action) => sure === key ? action() : setSure(key);
+  const row = 'flex items-center gap-3 rounded-2xl bg-line/[0.035] p-3';
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <aside role="dialog" aria-modal="true" aria-label="Mémoire et données" className="rise absolute right-0 inset-y-0 w-full sm:w-[430px] overflow-y-auto bg-surface border-l border-line/10 p-6">
+        <div className="flex items-center gap-2"><Icon n="Brain" className="w-4 h-4 text-lav" /><span className={eyebrow}>Mémoire et données</span><button onClick={onClose} className="ml-auto p-2 text-muted hover:text-ink" aria-label="Fermer"><Icon n="X" /></button></div>
+
+        <h3 className="text-[24px] font-light mt-3">IA locale</h3>
+        {llm ? <p className="text-[13px] mt-2 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-accent" />Connectée : <span className="font-mono">{llm.model}</span></p>
+          : <><p className="text-[13px] text-muted mt-2 leading-relaxed">Avec Ollama sur cet ordinateur, Sillage comprend vos phrases et répond à vos questions sans rien envoyer en ligne.</p><button onClick={link} className={cx(BTN.primary, 'mt-3')}><Icon n="Cpu" />Connecter</button></>}
+        {note && <p className="text-[12.5px] text-amber mt-2">{note}</p>}
+
+        <h3 className="text-[24px] font-light mt-7">Ce que Sillage a appris</h3>
+        {!state.memory.examples.length && !tempos.length && <p className="text-[13px] text-muted mt-2 leading-relaxed">Rien pour l'instant. Corrigez une étiquette ou terminez des tâches avec le minuteur : je m'en souviendrai.</p>}
+        <div className="mt-2 space-y-1.5">
+          {tempos.map(({ p, k }) => <div key={p.id} className={row}><Icon n="Clock" className="w-4 h-4 text-muted" /><span className="text-[13px]">{p.name} : il vous faut environ {Math.round(k * 100)} % du temps prévu.</span></div>)}
+          {state.memory.examples.map(e => <div key={e.text} className={row}><Icon n="Sparkles" className="w-4 h-4 text-lav" /><span className="flex-1 text-[13px]">{e.text}<span className="block text-[11px] text-muted">{projectName(state, e.projectId) || 'sans projet'} · énergie {ENERGY_LABEL[e.energy]?.toLowerCase()} · {durLabel(e.duration)}</span></span><button onClick={() => mutate(s => { s.memory.examples = s.memory.examples.filter(x => x.text !== e.text); })} className="p-1 text-muted hover:text-ink" aria-label={'Oublier ' + e.text}><Icon n="X" className="w-3.5 h-3.5" /></button></div>)}
+        </div>
+
+        <h3 className="text-[24px] font-light mt-7">Projets</h3>
+        <div className="flex flex-wrap gap-2 mt-2">{state.projects.map(p => <span key={p.id} className="rounded-full border border-line/10 px-3 py-1 text-[12px]">{p.name}</span>)}</div>
+        <form onSubmit={addProject} className="flex gap-2 mt-3"><input value={name} onChange={e => setName(e.target.value)} placeholder="Nouveau projet" aria-label="Nouveau projet" className="flex-1 min-w-0 rounded-full bg-line/[0.04] border border-line/10 px-4 py-2 text-[13px] outline-none" /><button className={BTN.soft}>Ajouter</button></form>
+
+        <h3 className="text-[24px] font-light mt-7">Vos données</h3>
+        <p className="text-[12.5px] text-muted mt-1 leading-relaxed">Elles restent dans ce navigateur. Exportez-les de temps en temps.</p>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <button onClick={save} className={BTN.soft}><Icon n="Download" />Exporter</button>
+          <button onClick={() => file.current.click()} className={BTN.soft}><Icon n="Upload" />Importer</button>
+          <input ref={file} type="file" accept="application/json,.json" onChange={load} className="hidden" />
+        </div>
+        <div className="flex flex-col items-start gap-1 mt-4">
+          <button onClick={() => confirmThen('blank', () => replace(blankState(today, state.theme), 'Votre cerveau est vide et prêt.'))} className={BTN.ghost}><Icon n="Sprout" />{sure === 'blank' ? 'Confirmer : tout effacer et partir de zéro' : 'Commencer avec mon propre cerveau'}</button>
+          <button onClick={() => confirmThen('demo', () => replace({ ...demoState(today), theme: state.theme }, 'Démo rechargée.'))} className={BTN.ghost}><Icon n="RotateCcw" />{sure === 'demo' ? 'Confirmer : remplacer par la démo' : 'Recharger la démo'}</button>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/* ================= Constellation ================= */
+const HUBS = [[290, 230], [900, 220], [330, 580], [880, 570], [600, 120], [600, 690], [130, 400], [1070, 400]];
+
+function positions(state) {
+  const pos = {};
+  state.projects.forEach((p, i) => {
+    const [hx, hy] = HUBS[i % HUBS.length];
+    pos[p.id] = [hx, hy];
+    const kids = state.items.filter(x => x.projectId === p.id && x.status !== 'done');
+    kids.forEach((k, j) => {
+      const a = -Math.PI / 2 + j * 2 * Math.PI / kids.length + i * .5;
+      const r = kids.length > 7 ? (j % 2 ? 185 : 118) : j % 2 ? 150 : 122;
+      pos[k.id] = [hx + Math.cos(a) * r * 1.22, hy + Math.sin(a) * r * .92];
+    });
+  });
+  state.items.filter(x => !x.projectId && x.status !== 'done').forEach((k, j) => { pos[k.id] = [600 + Math.cos(j * 2.4) * (40 + j * 22), 400 + Math.sin(j * 2.4) * (40 + j * 16)]; });
+  return pos;
+}
+
+function Constellation({ state, today, openItem, selected, llm, openPanel }) {
+  const base = useMemo(() => positions(state), [state.items, state.projects]);
+  const [moved, setMoved] = useState({});
+  const [view, setView] = useState({ x: 0, y: 0, z: 1 });
+  const [hover, setHover] = useState(null);
+  const [kinds, setKinds] = useState({ task: true, note: true, idea: true });
+  const svg = useRef(null), drag = useRef(null);
+  const at = id => moved[id] || base[id];
+  const nodes = state.items.filter(x => base[x.id] && kinds[x.kind]);
+  const shown = new Set([...nodes.map(n => n.id), ...state.projects.map(p => p.id)]);
+  const edges = [];
+  for (const n of nodes) if (n.projectId && base[n.projectId]) edges.push({ a: n.projectId, b: n.id, type: 'project' });
+  const seen = new Set();
+  for (const n of nodes) {
+    for (const l of n.links || []) if (shown.has(l) && !seen.has([n.id, l].sort().join())) { seen.add([n.id, l].sort().join()); edges.push({ a: n.id, b: l, type: 'link' }); }
+    for (const o of nodes) if (n.id < o.id && n.projectId !== o.projectId && (n.people || []).some(p => (o.people || []).includes(p))) edges.push({ a: n.id, b: o.id, type: 'person' });
+  }
+  const focus = hover || selected;
+  const near = focus ? new Set([focus, ...edges.filter(e => e.a === focus || e.b === focus).flatMap(e => [e.a, e.b])]) : null;
+  const dim = id => near && !near.has(id) ? .14 : 1;
+
+  const toLocal = e => { const p = svg.current.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.current.getScreenCTM().inverse()); return [(q.x - view.x) / view.z, (q.y - view.y) / view.z]; };
+  const down = (e, id) => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); const [x, y] = toLocal(e); drag.current = { id, x, y, cx: e.clientX, cy: e.clientY, orig: id ? at(id) : [view.x, view.y], moved: false }; };
+  const move = e => {
+    const d = drag.current; if (!d) return;
+    if (Math.hypot(e.clientX - d.cx, e.clientY - d.cy) > 5) d.moved = true;
+    if (!d.moved) return;
+    if (d.id) { const [x, y] = toLocal(e); setMoved(m => ({ ...m, [d.id]: [d.orig[0] + x - d.x, d.orig[1] + y - d.y] })); }
+    else { const k = 1200 / svg.current.getBoundingClientRect().width; setView(v => ({ ...v, x: d.orig[0] + (e.clientX - d.cx) * k, y: d.orig[1] + (e.clientY - d.cy) * k })); }
+  };
+  const up = e => { const d = drag.current; drag.current = null; if (d && d.id && !d.moved) openItem(d.id); };
+  const zoom = f => setView(v => { const z = Math.max(.6, Math.min(2.4, v.z * f)); return { z, x: 600 - (600 - v.x) * z / v.z, y: 400 - (400 - v.y) * z / v.z }; });
+  const curveD = (a, b) => { const [x1, y1] = at(a), [x2, y2] = at(b); const mx = (x1 + x2) / 2 - (y2 - y1) * .12, my = (y1 + y2) / 2 + (x2 - x1) * .12; return `M${x1},${y1} Q${mx},${my} ${x2},${y2}`; };
+  const star = r => Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4, q = i % 2 ? r * .38 : r; return `${i ? 'L' : 'M'}${Math.cos(a) * q},${Math.sin(a) * q}`; }).join(' ') + 'Z';
+
+  return (
+    <main className="max-w-[1320px] mx-auto px-4 sm:px-6 py-7">
+      <div className="flex flex-wrap items-end gap-4 mb-4">
+        <div className="mr-auto">
+          <div className={eyebrow}>Deuxième cerveau</div>
+          <h2 className="text-[40px] sm:text-[52px] font-light leading-none mt-1">La Constellation</h2>
+          <p className="serif italic text-muted text-[17px] mt-2">Vos projets, vos notes et vos intentions se répondent.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(KIND).map(([k, v]) => <button key={k} onClick={() => setKinds({ ...kinds, [k]: !kinds[k] })} aria-pressed={kinds[k]} className={cx(BTN.soft, !kinds[k] && 'opacity-40')}><Icon n={v.icon} className={cx('w-4 h-4', k === 'idea' && 'text-lav', k === 'task' && 'text-accent')} />{v.label}s</button>)}
+          <button onClick={() => zoom(1.25)} className={BTN.soft} aria-label="Zoomer"><Icon n="ZoomIn" /></button>
+          <button onClick={() => zoom(.8)} className={BTN.soft} aria-label="Dézoomer"><Icon n="ZoomOut" /></button>
+          <button onClick={() => { setView({ x: 0, y: 0, z: 1 }); setMoved({}); }} className={BTN.ghost}>Recentrer</button>
+        </div>
+      </div>
+      <AskBrain state={state} today={today} llm={llm} openItem={openItem} openPanel={openPanel} />
+      {!state.projects.length && !state.items.length && <p className="serif italic text-[17px] text-muted text-center mb-4">Votre ciel est encore vide. Déposez une pensée, ou créez un projet dans « Mémoire et données » : les étoiles apparaîtront ici.</p>}
+      <div className="relative rounded-[32px] border border-line/[0.07] bg-surface/50 overflow-hidden">
+        <div className="aurora w-[420px] h-[420px] top-10 left-1/3 bg-lav/[0.10]" />
+        <svg ref={svg} viewBox="0 0 1200 800" className="relative w-full h-[72vh] min-h-[460px] touch-none cursor-grab" onPointerDown={e => down(e, null)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <g transform={`translate(${view.x} ${view.y}) scale(${view.z})`}>
+            {edges.map((e, i) => {
+              const hot = focus && (e.a === focus || e.b === focus);
+              const d = curveD(e.a, e.b);
+              return (
+                <g key={e.a + e.b + e.type} opacity={near && !hot ? .08 : 1} style={{ transition: 'opacity .3s' }}>
+                  <path d={d} fill="none" stroke={e.type === 'project' ? 'rgb(var(--line))' : 'rgb(var(--lav))'} strokeOpacity={hot ? .85 : e.type === 'project' ? .1 : .45} strokeWidth={hot ? 2 : 1.2} strokeDasharray={e.type === 'person' ? '4 7' : undefined} />
+                  {(e.type === 'link' || hot) && !reduced() && <circle r="2.6" fill="rgb(var(--accent))"><animateMotion dur={(3 + i % 4) + 's'} repeatCount="indefinite" path={d} /></circle>}
+                </g>
+              );
+            })}
+            {state.projects.map(p => base[p.id] && (
+              <g key={p.id} transform={`translate(${at(p.id)})`} opacity={dim(p.id)} onPointerDown={e => down(e, p.id)} onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)} className="cursor-pointer" style={{ transition: 'opacity .3s' }}>
+                <circle r="52" fill="rgb(var(--glow))" fillOpacity=".07" className="breathe" />
+                <circle r="30" fill="rgb(var(--raised))" stroke="rgb(var(--accent))" strokeOpacity=".5" />
+                <text y="5" textAnchor="middle" fontSize="15" fill="rgb(var(--accent))" className="serif">{p.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</text>
+                <text y="52" textAnchor="middle" fontSize="19" fill="rgb(var(--ink))" className="serif">{p.name}</text>
+              </g>
+            ))}
+            {nodes.map((n, i) => {
+              const r = n.kind === 'task' ? 7 + (n.load || 2) * 1.8 : 10;
+              return (
+                <g key={n.id} transform={`translate(${at(n.id)})`} opacity={dim(n.id)} tabIndex="0" role="button" aria-label={KIND[n.kind].label + ' : ' + n.title}
+                  onPointerDown={e => down(e, n.id)} onKeyDown={e => e.key === 'Enter' && openItem(n.id)} onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(n.id)} onBlur={() => setHover(null)} className="cursor-pointer" style={{ transition: 'opacity .3s' }}>
+                  <g className="float" style={{ animationDelay: -(i % 9) * .7 + 's' }}>
+                    <circle r={r + 12} fill="transparent" />
+                    {(focus === n.id) && <circle r={r + 9} fill="none" stroke="rgb(var(--accent))" />}
+                    {n.kind === 'task' && <circle r={r} fill={n.status === 'today' ? 'rgb(var(--glow))' : 'rgb(var(--raised))'} stroke={n.status === 'sas' ? 'rgb(var(--lav))' : 'rgb(var(--accent))'} strokeWidth="1.5" />}
+                    {n.kind === 'note' && <rect x={-r} y={-r} width={2 * r} height={2 * r} rx="5" fill="rgb(var(--raised))" stroke="rgb(var(--amber))" strokeWidth="1.5" />}
+                    {n.kind === 'idea' && <path d={star(r + 4)} fill="rgb(var(--lav))" />}
+                    <text y={r + 19} textAnchor="middle" fontSize="12.5" fill="rgb(var(--ink))" fillOpacity={focus === n.id ? 1 : .7}>{focus === n.id || n.title.length < 26 ? n.title : n.title.slice(0, 24) + '…'}</text>
+                  </g>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line/[0.07] px-5 py-3 text-[12px] text-muted">
+          <span>Disque menthe : intention d'aujourd'hui</span><span>Carré : note</span><span>Étoile : idée</span><span>Pointillés : une même personne</span><span className="ml-auto">Glissez les nœuds, cliquez pour ouvrir</span>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/* ================= Tiroir ================= */
+function Drawer({ id, state, today, plan, mutate, openItem, onClose, inject, complete, remove, startFocus }) {
+  const t = byId(state, id), project = state.projects.find(p => p.id === id);
+  if (project) return (
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <aside role="dialog" aria-modal="true" aria-label={project.name} className="rise absolute right-0 inset-y-0 w-full sm:w-[430px] overflow-y-auto bg-surface border-l border-line/10 p-6">
+        <div className="flex items-center gap-2"><Icon n="Folder" className="w-4 h-4 text-lav" /><span className={eyebrow}>Projet</span><button onClick={onClose} className="ml-auto p-2 text-muted hover:text-ink" aria-label="Fermer"><Icon n="X" /></button></div>
+        <h3 className="text-[30px] font-light mt-2">{project.name}</h3>
+        {['task', 'note', 'idea'].map(k => { const list = state.items.filter(x => x.projectId === id && x.kind === k && x.status !== 'done'); return list.length ? <div key={k} className="mt-5"><div className={eyebrow}>{KIND[k].label}s</div>{list.map(x => <div key={x.id} className="mt-2 flex items-center gap-3 rounded-2xl bg-line/[0.035] p-3"><Icon n={KIND[k].icon} className="w-4 h-4 text-muted" /><button onClick={() => openItem(x.id)} className="flex-1 text-[13px]">{x.title}</button>{!plan.placed[x.id] && x.fixedAt == null && <button onClick={() => inject(x.id)} className="text-[11.5px] rounded-full border border-line/15 px-2.5 py-1 hover:bg-line/5">Injecter</button>}</div>)}</div> : null; })}
+      </aside>
+    </div>
+  );
+  if (!t) return null;
+  const rel = related(t, state);
+  const when = t.kind !== 'task' ? null : plan.placed[id] ? 'Dans le courant à ' + clock(plan.placed[id].start) : t.status === 'sas' ? 'Dans le Sas, retour demain' : t.status === 'later' ? "À l'horizon" : t.status === 'done' ? 'Terminée' : t.fixedAt != null ? 'Rendez-vous à ' + clock(t.fixedAt) : 'À arbitrer';
+  const move = dir => mutate(s => { const i = s.order.indexOf(id), j = Math.max(0, Math.min(s.order.length - 1, i + dir)); s.order.splice(i, 1); s.order.splice(j, 0, id); });
+  const set = (k, v) => mutate(s => { const x = byId(s, id); x[k] = v; if (k === 'duration' || k === 'energy') x.load = loadOf(x.energy, x.duration);
+    if (x.kind === 'task' && ['duration', 'energy', 'projectId'].includes(k)) learn(s.memory, { text: x.title, projectId: x.projectId, energy: x.energy, duration: x.duration }); }, false);
+  const field = 'rounded-2xl bg-line/[0.04] border border-line/10 px-3 py-2 text-[13px] outline-none focus:border-accent/50';
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <aside role="dialog" aria-modal="true" aria-label={t.title} className="rise absolute right-0 inset-y-0 w-full sm:w-[430px] overflow-y-auto bg-surface border-l border-line/10 p-6">
+        <div className="flex items-center gap-2"><Icon n={KIND[t.kind].icon} className="w-4 h-4 text-lav" /><span className={eyebrow}>{KIND[t.kind].label}{when ? ' · ' + when : ''}</span><button onClick={onClose} className="ml-auto p-2 text-muted hover:text-ink" aria-label="Fermer"><Icon n="X" /></button></div>
+        <textarea value={t.title} onChange={e => set('title', e.target.value)} rows="2" aria-label="Titre" className="serif w-full bg-transparent outline-none resize-none text-[28px] font-light leading-tight mt-2" />
+        <div className="flex flex-wrap gap-2 mt-2">
+          <select aria-label="Projet" value={t.projectId || ''} onChange={e => set('projectId', e.target.value || null)} className={field}><option value="">Sans projet</option>{state.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+          {t.kind === 'task' && <>
+            <select aria-label="Énergie demandée" value={t.energy} onChange={e => set('energy', e.target.value)} className={field}>{Object.entries(ENERGY_LABEL).map(([k, v]) => <option key={k} value={k}>Énergie {v.toLowerCase()}</option>)}</select>
+            <select aria-label="Durée" value={t.duration} onChange={e => set('duration', +e.target.value)} className={field}>{[...new Set([10, 15, 25, 30, 45, 60, 90, 120, 180, t.duration])].sort((a, b) => a - b).map(v => <option key={v} value={v}>{durLabel(v)}</option>)}</select>
+          </>}
+        </div>
+        {t.kind === 'task' && <p className="text-[12.5px] text-muted mt-3 flex items-center gap-3"><span>{t.due ? 'Échéance ' + dueLabel(t.due, today) : 'Sans échéance'}</span><Load n={t.load} />{t.essential && <span className="text-accent">essentielle</span>}</p>}
+
+        {t.kind === 'task' && plan.placed[id] && <div className="flex gap-2 mt-4">
+          <button onClick={() => move(-1)} className={BTN.soft}><Icon n="ArrowLeft" />Plus tôt</button>
+          <button onClick={() => move(1)} className={BTN.soft}>Plus tard<Icon n="ArrowRight" /></button>
+          <button onClick={() => { mutate(s => defer(s, id, today, 'Vous l\'avez posée ici. Elle reviendra demain.'), true, 'Déposée dans le Sas.'); onClose(); }} className={BTN.ghost}><Icon n="Feather" />Au Sas</button>
+        </div>}
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {t.kind === 'task' && t.status !== 'done' && <button onClick={e => startFocus(id, e)} className={BTN.primary}>Commencer<Icon n="ArrowRight" /></button>}
+          {t.status !== 'done' && !plan.placed[id] && t.fixedAt == null && <button onClick={() => inject(id)} className={t.kind === 'task' ? BTN.soft : BTN.primary}><Icon n="Waves" />Injecter dans le Courant</button>}
+          {t.kind === 'task' && t.status !== 'done' && <button onClick={() => { complete(id); onClose(); }} className={BTN.soft}><Icon n="Check" />Terminé</button>}
+        </div>
+
+        {(t.steps || []).length > 0 && <div className="mt-6"><div className={eyebrow}>Sous-étapes</div>{t.steps.map((s, i) => <label key={i} className="flex gap-3 mt-2 text-[13.5px]"><input type="checkbox" checked={s.done} onChange={() => mutate(d => { const x = byId(d, id).steps[i]; x.done = !x.done; }, false)} /><span className={s.done ? 'line-through opacity-50' : ''}>{s.t}</span></label>)}</div>}
+
+        <div className="mt-6"><div className={eyebrow}>Notes</div><textarea value={t.note || ''} onChange={e => set('note', e.target.value)} rows="4" placeholder="Ce qu'il faut garder sous la main…" className={cx(field, 'w-full mt-2 leading-relaxed')} /></div>
+
+        <div className="mt-6"><div className={eyebrow}>Connexions · {rel.length}</div>
+          <div className="mt-2 space-y-1.5">{rel.map(r => <button key={r.item.id} onClick={() => openItem(r.item.id)} className="w-full flex items-center gap-3 rounded-2xl bg-line/[0.035] p-3 hover:bg-line/[0.08]"><Icon n={KIND[r.item.kind].icon} className={cx('w-4 h-4', r.item.kind === 'idea' ? 'text-lav' : 'text-muted')} /><span className="flex-1 text-[13px]">{r.item.title}</span><span className="text-[10.5px] text-muted">{r.why}</span></button>)}
+            {!rel.length && <p className="text-[13px] text-muted">Pas encore de fil. Reliez-la à autre chose.</p>}</div>
+          <select aria-label="Relier à" value="" onChange={e => { const other = e.target.value; if (other) mutate(d => { const x = byId(d, id); x.links = [...new Set([...(x.links || []), other])]; }, false); }} className={cx(field, 'w-full mt-3')}><option value="">Relier à…</option>{state.items.filter(x => x.id !== id && x.status !== 'done').map(x => <option key={x.id} value={x.id}>{x.title}</option>)}</select>
+        </div>
+        <button onClick={() => remove(id)} className="mt-8 text-[12.5px] text-muted hover:text-ink inline-flex items-center gap-2"><Icon n="Trash2" />Supprimer</button>
+      </aside>
+    </div>
+  );
+}
+
+/* ================= Application ================= */
+function loadState(today) {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 2 && Array.isArray(s.items)) { s.memory = { ...emptyMemory(), ...s.memory }; return rollover(s, today); } } catch (e) {}
+  return demoState(today);
+}
+
+function App() {
+  const [today, setToday] = useState(() => dayKey(new Date()));
+  const [state, setState] = useState(() => loadState(dayKey(new Date())));
+  const [view, setViewRaw] = useState('now');
+  const [capture, setCapture] = useState(false);
+  const [drawer, setDrawer] = useState(null);
+  const [immersive, setImmersive] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [journal, setJournal] = useState([]);
+  const [phase, setPhase] = useState(null);
+  const [llm, setLlm] = useState(null);
+  const [panel, setPanel] = useState(false);
+  const [portal, setPortal] = useState(null);
+  const [spot, setSpot] = useState(null);
+  const [, setMinute] = useState(0);
+  const history = useRef([]), rects = useRef(null), stateRef = useRef(state), timers = useRef([]);
+  stateRef.current = state;
+
+  const now = state.clockMode === 'demo' ? state.demoNow : Math.max(DAY_START, Math.min(DAY_END, realNow()));
+  const plan = useMemo(() => layout(state, today, now), [state, today, now]);
+
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { setToast({ text: 'Impossible d\'enregistrer dans ce navigateur.' }); } }, [state]);
+  useEffect(() => { document.documentElement.classList.toggle('light', state.theme === 'light'); }, [state.theme]);
+  useEffect(() => {
+    const i = setInterval(() => { setMinute(x => x + 1); const k = dayKey(new Date()); if (k !== dayKey(fromKey(stateRef.current.day.date))) { setToday(k); setState(s => rollover(structuredClone(s), k)); } }, 30000);
+    // sur votre machine on cherche Ollama tout de suite ; sur un site public, seulement si vous l'avez demandé
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || stateRef.current.aiOptIn) connect().catch(() => {});
+    return () => clearInterval(i);
+  }, []);
+
+  async function connect() {
+    const model = pickModel((await ollama('/api/tags')).models);
+    setLlm(model ? { model } : null);
+    // on charge le modèle en avance pour que la première réponse soit rapide
+    if (model) ollama('/api/generate', { model, keep_alive: '30m', options: { num_ctx: 16384 } }).catch(() => {});
+    return model;
+  }
+
+  // FLIP : on mémorise les positions avant un changement, puis on fait glisser
+  const snapshot = () => { rects.current = new Map([...document.querySelectorAll('[data-flip]')].map(el => [el.dataset.flip, el.getBoundingClientRect()])); };
+  useLayoutEffect(() => {
+    const before = rects.current; rects.current = null;
+    if (!before || reduced()) return;
+    document.querySelectorAll('[data-flip]').forEach(el => {
+      const a = before.get(el.dataset.flip), b = el.getBoundingClientRect();
+      if (!a) return;
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) + Math.abs(dy) > 2) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'translate(0,0)' }], { duration: 950, easing: 'cubic-bezier(.34,1.22,.4,1)' });
+    });
+  }, [state]);
+
+  const say = (text, undoable) => { setToast({ text, undoable, key: Date.now() }); };
+  useEffect(() => { if (!toast) return; const i = setTimeout(() => setToast(null), toast.undoable ? 9000 : 4500); return () => clearTimeout(i); }, [toast]);
+
+  const remember = () => { history.current = [...history.current.slice(-9), structuredClone(stateRef.current)]; };
+  // mutate(fn, animé, message, positionsDéjàMémorisées)
+  const mutate = (fn, animated = true, message, shot) => {
+    if (animated) { remember(); if (!shot) snapshot(); }
+    const draft = structuredClone(stateRef.current);
+    const next = fn(draft) || draft;
+    stateRef.current = next; setState(next);
+    if (message) say(message, true);
+  };
+  const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setPhase(null); };
+  const undo = () => {
+    const prev = history.current.pop(); if (!prev) return;
+    stop(); snapshot(); stateRef.current = prev; setState(prev); setJournal([]); setToast({ text: 'Revenu en arrière.', key: Date.now() });
+  };
+
+  const runDisruption = kind => {
+    stop(); remember();
+    const { mid, final, journal } = disrupt(stateRef.current, kind, today, now);
+    setJournal([]); setPhase(0);
+    snapshot(); stateRef.current = mid; setState(mid);
+    const step = (ms, fn) => timers.current.push(setTimeout(fn, reduced() ? 0 : ms));
+    step(850, () => setPhase(1));
+    step(1500, () => { snapshot(); stateRef.current = final; setState(final); setPhase(2); });
+    step(2200, () => { setJournal(journal); });
+    step(3200, () => setPhase(null));
+  };
+
+  const complete = id => {
+    mutate(s => {
+      const t = byId(s, id), timer = s.timer?.id === id ? s.timer : null;
+      // le temps réellement passé nourrit les prochaines estimations
+      const spent = timer ? timer.base + (timer.since ? (Date.now() - timer.since) / 1000 : 0) : (t.spent || 0);
+      if (spent >= 180) s.memory.times = [{ projectId: t.projectId, energy: t.energy, planned: t.duration, real: Math.round(spent / 60) }, ...s.memory.times].slice(0, 80);
+      Object.assign(t, { status: 'done', doneDate: today, doneAt: now, bottle: null });
+      (t.steps || []).forEach(x => x.done = true);
+      s.order = s.order.filter(x => x !== id);
+      if (s.focusId === id) s.focusId = null;
+      if (s.timer?.id === id) s.timer = null;
+    }, true, 'Terminé. Le courant s\'est refermé derrière vous.');
+  };
+  const remove = id => { setDrawer(null); mutate(s => { s.items = s.items.filter(x => x.id !== id); s.items.forEach(x => x.links = (x.links || []).filter(l => l !== id)); s.order = s.order.filter(x => x !== id); }, true, 'Supprimé.'); };
+
+  const inject = id => {
+    const source = stateRef.current, t = byId(source, id);
+    const draft = structuredClone(source);
+    let target = id;
+    if (t.kind !== 'task') {
+      target = uid();
+      draft.items.push({ id: target, kind: 'task', title: 'Explorer : ' + t.title, projectId: t.projectId, duration: 30, load: 3, energy: 'mid', status: 'today', due: null, essential: false, fixedAt: null, people: t.people || [], steps: [], files: [], links: [t.id], note: '' });
+    } else Object.assign(byId(draft, id), { status: 'today', reason: '', pinned: true });
+    draft.order = compose(draft, today, now, [...draft.order.filter(x => x !== target), target]);
+    if (!layout(draft, today, now).placed[target]) return say('La journée est pleine. Libérez un peu d\'air, puis réessayez.');
+    mutate(() => draft, true, 'Injecté dans le Courant.');
+    setDrawer(null); setJournal([]); setViewRaw('flow');
+  };
+
+  const onDeposit = (list, lessons = []) => {
+    remember();
+    let s = structuredClone(stateRef.current), lines = [], where = [];
+    lessons.forEach(l => learn(s.memory, l));
+    for (const p of list) {
+      const item = toItem(p, today, s.projects);
+      if (p.newProject) {
+        const known = s.projects.find(x => fold(x.name) === fold(p.newProject));
+        if (known) item.projectId = known.id;
+        else { const pr = { id: uid(), name: p.newProject, keywords: [p.newProject] }; s = { ...s, projects: [...s.projects, pr] }; item.projectId = pr.id; }
+      }
+      const r = deposit(s, item, today, now);
+      s = r.state; lines.push(...r.journal); where.push(r.where);
+    }
+    setCapture(false); snapshot(); stateRef.current = s; setState(s); setJournal(lines);
+    if (where.includes('river')) {
+      const placed = layout(s, today, now).placed[s.items[s.items.length - 1].id];
+      setViewRaw('flow'); say('Déposé dans le courant' + (placed ? ' à ' + clock(placed.start) : '') + '.' + (lines.length ? ' J\'ai fait de la place.' : ''), true);
+    }
+    else if (where.includes('full')) { setViewRaw('flow'); say((stateRef.current.clockMode === 'real' && new Date().getHours() * 60 + new Date().getMinutes() >= DAY_END - 15 ? 'Votre journée est finie' : 'Pas de créneau assez long aujourd\'hui') + ' : elle attend à La Baie et revient demain.', true); }
+    else if (where.includes('later')) say('Rangé à l\'horizon. Elle remontera le moment venu.', true);
+    else { setViewRaw('brain'); say('Rangé dans la Constellation.', true); }
+  };
+
+  const replace = (fresh, message) => { stop(); remember(); stateRef.current = fresh; setState(fresh); setJournal([]); setPanel(false); setDrawer(null); setViewRaw('now'); say(message, true); };
+  // avec vos propres données, on ne remplace jamais sans passer par le panneau et sa confirmation
+  const reset = () => { if (stateRef.current.own) return setPanel(true); replace({ ...demoState(today), theme: stateRef.current.theme }, 'Démo réinitialisée.'); };
+  const setView = v => { setViewRaw(v); setImmersive(false); setSpot(null); window.scrollTo(0, 0); };
+  const showInBrain = id => { setViewRaw('brain'); setSpot(id); window.scrollTo(0, 0); };
+
+  // « Commencer » : un halo part du bouton, puis le sanctuaire s'ouvre, minuteur lancé
+  const startFocus = (id, event) => {
+    const enter = () => {
+      mutate(s => {
+        const t = byId(s, id), old = s.timer?.id === id ? s.timer : null;
+        if (t.status !== 'today') Object.assign(t, { status: 'today', reason: '', pinned: true });
+        if (t.fixedAt == null && !s.order.includes(id)) s.order.unshift(id);
+        s.focusId = id;
+        s.timer = old?.since ? old : { id, base: old ? old.base : (t.spent || 0), since: Date.now() };
+      }, false);
+      setDrawer(null); setViewRaw('now'); setImmersive(true); window.scrollTo(0, 0);
+    };
+    if (reduced()) return enter();
+    const r = event?.currentTarget?.getBoundingClientRect();
+    setPortal({ x: r ? r.left + r.width / 2 : innerWidth / 2, y: r ? r.top + r.height / 2 : innerHeight / 2, title: byId(stateRef.current, id).title });
+    timers.current.push(setTimeout(enter, 620), setTimeout(() => setPortal(null), 1500));
+  };
+
+  useEffect(() => {
+    const key = e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setDrawer(null); setCapture(v => !v); }
+      else if (e.key === 'Escape') { if (capture) setCapture(false); else if (panel) setPanel(false); else if (drawer) setDrawer(null); else setImmersive(false); }
+      else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { e.preventDefault(); setCapture(true); }
+    };
+    addEventListener('keydown', key); return () => removeEventListener('keydown', key);
+  }, [capture, drawer, panel]);
+
+  const openCapture = () => { setDrawer(null); setCapture(true); };
+  const zen = immersive && view === 'now';
+
+  return (
+    <div className={cx('min-h-screen', !zen && 'pb-24 md:pb-0')}>
+      {!zen && <TopBar view={view} setView={setView} openCapture={openCapture} state={state} setEnergy={k => mutate(s => { s.energy = k; s.focusId = s.timer ? s.focusId : null; }, false)} toggleTheme={() => mutate(s => { s.theme = s.theme === 'light' ? 'dark' : 'light'; }, false)} reset={reset} openPanel={() => setPanel(true)} llm={llm} />}
+
+      {view === 'now' && <Sanctuary state={state} today={today} now={now} plan={plan} mutate={mutate} complete={complete} openItem={setDrawer} setView={setView} immersive={immersive} setImmersive={setImmersive} openCapture={openCapture} say={say} startFocus={startFocus} />}
+      {view === 'flow' && <Flow state={state} today={today} now={now} plan={plan} mutate={mutate} snapshot={snapshot} openItem={setDrawer} onDeposit={onDeposit} llm={llm} startFocus={startFocus} showInBrain={showInBrain} live={() => mutate(s => { s.clockMode = s.clockMode === 'demo' ? 'real' : 'demo'; }, false)} runDisruption={runDisruption} undo={undo} canUndo={history.current.length > 0} say={say} journal={journal} />}
+      {view === 'brain' && <Constellation state={state} today={today} openItem={setDrawer} selected={drawer || spot} llm={llm} openPanel={() => setPanel(true)} />}
+
+      {!zen && <BottomNav view={view} setView={setView} openCapture={openCapture} />}
+      {!zen && !capture && !drawer && <button onClick={openCapture} className="pop fixed z-30 right-6 bottom-6 w-14 h-14 rounded-full bg-glow text-onglow hidden md:grid place-items-center shadow-[0_12px_40px_-8px_rgb(var(--glow)/.75)] hover:scale-110 transition" aria-label="Capturer une pensée (Cmd K)"><Icon n="Plus" className="w-6 h-6" /></button>}
+
+      {phase != null && view === 'flow' && (
+        <div role="status" className="pop fixed z-40 left-1/2 -translate-x-1/2 top-24 w-[min(520px,calc(100%-24px))] rounded-[24px] border border-accent/30 bg-surface/95 backdrop-blur-xl px-5 py-4 shadow-2xl">
+          <div className="flex items-center gap-2 text-sm font-medium"><span className="w-2 h-2 rounded-full bg-accent pulse-soft" />Recomposition en direct</div>
+          {["Je protège vos rendez-vous et vos respirations", "Je replace l'essentiel selon votre énergie", "Le reste se pose en douceur"].map((l, i) => <div key={l} className={cx('flex items-center gap-2 mt-1.5 text-[12.5px] transition duration-500', i <= phase ? 'opacity-100' : 'opacity-25')}><Icon n={i < phase ? 'Check' : 'Waves'} className="w-3.5 h-3.5 text-accent" />{l}</div>)}
+        </div>
+      )}
+
+      {toast && <div key={toast.key} role="status" className="rise fixed z-[60] left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto sm:w-max sm:max-w-[560px] bottom-36 md:bottom-6 flex items-center gap-4 rounded-full bg-ink text-bg px-5 py-3 text-[13px] shadow-2xl"><span className="flex-1">{toast.text}</span>{toast.undoable && <button onClick={undo} className="font-semibold underline underline-offset-4">Annuler</button>}</div>}
+
+      {capture && <Capture state={state} today={today} onClose={() => setCapture(false)} onDeposit={onDeposit} llm={llm} />}
+      {panel && <MemoryPanel state={state} today={today} llm={llm} connect={connect} mutate={mutate} replace={replace} onClose={() => setPanel(false)} />}
+      {drawer && <Drawer id={drawer} state={state} today={today} plan={plan} mutate={mutate} openItem={setDrawer} onClose={() => setDrawer(null)} inject={inject} complete={complete} remove={remove} startFocus={startFocus} />}
+      {portal && <div className="portal fixed inset-0 z-[70] grid place-items-center px-6 text-center" style={{ '--x': portal.x + 'px', '--y': portal.y + 'px' }} aria-hidden="true"><div className="rise" style={{ animationDelay: '.2s' }}><Logo className="w-12 h-12 mx-auto breathe" /><div className="serif italic text-[28px] sm:text-[40px] font-light mt-4 max-w-2xl">{portal.title}</div></div></div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
