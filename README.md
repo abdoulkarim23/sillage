@@ -61,3 +61,16 @@ Elles restent dans le navigateur (`localStorage`), chiffrées une fois votre esp
 ## Limites
 
 Prototype : une journée à la fois (8 h à 18 h 30), pas de synchronisation, glisser-déposer à la souris. La page charge React, Tailwind, Lucide, Babel et les polices depuis des serveurs publics. L'IA peut se tromper : les réponses citent leurs sources.
+
+## Sur votre téléphone (Tailscale)
+
+Votre Mac sert l'application, l'IA et votre espace chiffré ; [Tailscale](https://tailscale.com) les rend accessibles à vos seuls appareils, en HTTPS.
+
+1. Installez Tailscale sur le Mac et le téléphone, avec le même compte.
+2. Sur le Mac, lancez Ollama puis, dans ce dossier, `node serveur.mjs`.
+3. Une seule fois : `/Applications/Tailscale.app/Contents/MacOS/Tailscale serve --bg 4747`, qui affiche l'adresse `https://…ts.net` à ouvrir sur le téléphone.
+
+Activer le HTTPS inscrit le nom de la machine dans un registre public de certificats : renommez-la d'abord si ce nom vous identifie.
+
+L'espace est rangé chiffré dans `~/.sillage/coffre.json`. Les appareils connectés se mettent à jour toutes les 5 secondes ; en cas de modification simultanée, la première enregistrée gagne et l'application vous le dit. Le Mac doit rester allumé. N'activez pas « Funnel », qui ouvre à tout Internet (le serveur le refuse).
+

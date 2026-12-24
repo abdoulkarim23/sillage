@@ -54,6 +54,8 @@ button{text-align:inherit}
 @keyframes ripple{0%{transform:scale(.55);opacity:.7}100%{transform:scale(1.15);opacity:0}}
 @keyframes float{0%,100%{transform:translateY(-4px)}50%{transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  /* sur téléphone, Safari zoome sur tout champ sous 16px */
+  @media (pointer: coarse) { input:not([type=checkbox]):not([type=range]):not(.serif), textarea:not(.serif), select { font-size: 16px !important; } }
 </style>
 </head>
 <body>
@@ -517,7 +519,11 @@ function personalize(p, memory, projects) {
 }
 
 /* ===================== IA LOCALE (Ollama) ===================== */
-const OLLAMA = 'http://localhost:11434';
+// servie par votre Mac (serveur.mjs) : l'IA et le coffre passent par lui, pour tous vos appareils
+const MAC = typeof window !== 'undefined' && window.SILLAGE_MAC === true;
+const OLLAMA = MAC ? '/ollama' : 'http://localhost:11434';
+const MAC_HEAD = MAC ? { 'X-Sillage': '1' } : {};
+const PLACE = MAC ? 'sur votre Mac' : 'dans ce navigateur';
 const PREFERRED = ['qwen2.5:14b', 'qwen3:14b', 'mistral-nemo:latest', 'llama3.1:8b'];
 function pickModel(models) {
   const names = (models || []).map(m => m.name).filter(n => !/embed|bge|minilm/i.test(n));
@@ -695,13 +701,13 @@ function applyPlan(source, plan, today, now) {
 }
 
 async function ollama(path, body, signal) {
-  const r = await fetch(OLLAMA + path, body ? { method: 'POST', body: JSON.stringify(body), signal } : { signal });
+  const r = await fetch(OLLAMA + path, body ? { method: 'POST', headers: MAC_HEAD, body: JSON.stringify(body), signal } : { headers: MAC_HEAD, signal });
   if (!r.ok) throw new Error('Ollama a répondu ' + r.status);
   return r.json();
 }
 
 /* ===================== ESPACE PERSONNEL ===================== */
-// Chiffré dans ce navigateur : sans le mot de passe, rien n'est lisible. Aucun serveur.
+// Chiffré avant d'être rangé : sans le mot de passe, rien n'est lisible, ni ici ni sur le Mac.
 const VAULT = 'sillage.vault';
 const ROUNDS = 600000;
 const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s); };
@@ -719,17 +725,61 @@ async function seal(session, state) {
   const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, session.key, new TextEncoder().encode(JSON.stringify(state)));
   return JSON.stringify({ v: 1, name: session.name, rounds: session.rounds, salt: b64(session.salt), iv: b64(iv), data: b64(new Uint8Array(data)) });
 }
+async function readVault(raw, key, today) {
+  const v = JSON.parse(raw);
+  const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, key, unb64(v.data));
+  const state = JSON.parse(new TextDecoder().decode(clear));
+  state.memory = { ...emptyMemory(), ...state.memory };
+  return rollover(state, today);
+}
 // échoue si le mot de passe est faux
 async function openVault(raw, password, today) {
   const v = JSON.parse(raw), salt = unb64(v.salt);
   const key = await deriveKey(password, salt, v.rounds);
-  const clear = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, key, unb64(v.data));
-  const state = JSON.parse(new TextDecoder().decode(clear));
-  state.memory = { ...emptyMemory(), ...state.memory };
-  return { name: v.name, salt, rounds: v.rounds, key, state: rollover(state, today) };
+  return { name: v.name, salt, rounds: v.rounds, key, state: await readVault(raw, key, today) };
 }
+
+// où vit le coffre : dans ce navigateur, ou sur le Mac (partagé entre vos appareils)
+function browserVault() {
+  return {
+    read: () => localStorage.getItem(VAULT),
+    load: async () => {},
+    changed: async () => false,
+    write: async raw => localStorage.setItem(VAULT, raw),
+    erase: async () => localStorage.removeItem(VAULT),
+  };
+}
+function macVault() {
+  let raw = null, rev = '';
+  const call = async (path, options = {}) => {
+    const r = await fetch(path, { ...options, headers: MAC_HEAD, cache: 'no-store' });
+    if (!r.ok && r.status !== 409) throw new Error('Votre Mac a répondu ' + r.status);
+    return { status: r.status, ...await r.json() };
+  };
+  const load = async () => { const d = await call('/coffre'); raw = d.coffre; rev = d.rev; };
+  const write = async next => {
+    const d = await call('/coffre', { method: 'PUT', body: JSON.stringify({ base: rev, coffre: next }) });
+    // un autre appareil a écrit entre-temps : on prend sa version, sans l'écraser
+    if (d.status === 409) { raw = d.coffre; rev = d.rev; throw Object.assign(new Error('conflit'), { conflict: true }); }
+    raw = next; rev = d.rev;
+  };
+  return {
+    read: () => raw,
+    load: async () => {
+      await load();
+      // un espace créé ici avant le partage : on le range sur le Mac
+      const old = localStorage.getItem(VAULT);
+      if (!raw && old) { await write(old); localStorage.removeItem(VAULT); }
+    },
+    changed: async () => { if ((await call('/coffre/rev')).rev === rev) return false; await load(); return true; },
+    write,
+    erase: async () => { await call('/coffre', { method: 'DELETE' }); raw = null; rev = ''; },
+  };
+}
+const vault = MAC ? macVault() : browserVault();
+
 // libère la mémoire de la machine ; keepalive : la demande part même si l'onglet se ferme
-const unloadModel = model => fetch(OLLAMA + '/api/generate', { method: 'POST', body: JSON.stringify({ model, keep_alive: 0 }), keepalive: true }).catch(() => {});
+const unloadModel = model => fetch(OLLAMA + '/api/generate', { method: 'POST', headers: MAC_HEAD, body: JSON.stringify({ model, keep_alive: 0 }), keepalive: true }).catch(() => {});
 
 /* ---------- Vos données ---------- */
 function blankState(today, theme) {
@@ -1625,7 +1675,7 @@ function MemoryPanel({ state, today, llm, connect, mutate, replace, onClose, ses
         <div className="flex items-center gap-2"><Icon n="Brain" className="w-4 h-4 text-lav" /><span className={eyebrow}>Mémoire et données</span><button onClick={onClose} className="ml-auto p-2 text-muted hover:text-ink" aria-label="Fermer"><Icon n="X" /></button></div>
 
         <h3 className="text-[24px] font-light mt-3">Mon espace</h3>
-        {session ? <><p className="text-[13px] mt-2">Connecté : <b>{session.name}</b>. Vos données sont chiffrées dans ce navigateur.</p><button onClick={logout} className={cx(BTN.soft, 'mt-3')}><Icon n="LogOut" />Se déconnecter</button></>
+        {session ? <><p className="text-[13px] mt-2">Connecté : <b>{session.name}</b>. Vos données sont chiffrées {PLACE}.</p><button onClick={logout} className={cx(BTN.soft, 'mt-3')}><Icon n="LogOut" />Se déconnecter</button></>
           : visiting ? <><p className="text-[13px] text-muted mt-2 leading-relaxed">Vous visitez la démo : rien n'y est enregistré et l'IA reste éteinte.</p><button onClick={onLogin} className={cx(BTN.primary, 'mt-3')}>Se connecter</button></>
           : <CreateSpace state={state} today={today} onCreated={onCreated} />}
 
@@ -1648,7 +1698,7 @@ function MemoryPanel({ state, today, llm, connect, mutate, replace, onClose, ses
 
         {!visiting && <>
         <h3 className="text-[24px] font-light mt-7">Vos données</h3>
-        <p className="text-[12.5px] text-muted mt-1 leading-relaxed">Elles restent dans ce navigateur. Exportez-les de temps en temps : le fichier exporté n'est pas chiffré.</p>
+        <p className="text-[12.5px] text-muted mt-1 leading-relaxed">{MAC ? 'Elles sont rangées sur votre Mac.' : 'Elles restent dans ce navigateur.'} Exportez-les de temps en temps : le fichier exporté n'est pas chiffré.</p>
         <div className="flex flex-wrap gap-2 mt-3">
           <button onClick={save} className={BTN.soft}><Icon n="Download" />Exporter</button>
           <button onClick={() => file.current.click()} className={BTN.soft}><Icon n="Upload" />Importer</button>
@@ -1868,14 +1918,14 @@ function CreateSpace({ state, today, onCreated }) {
     try {
       const session = await newSession(name.trim(), pass);
       const mine = blank ? blankState(today, state.theme) : { ...structuredClone(state), own: true, clockMode: 'real' };
-      localStorage.setItem(VAULT, await seal(session, mine));
+      await vault.write(await seal(session, mine));
       localStorage.removeItem(KEY); // plus de copie en clair
       onCreated({ ...session, state: mine, fresh: true });
-    } catch (err) { setNote('Impossible de créer l\'espace dans ce navigateur.'); setBusy(false); }
+    } catch (err) { setNote(err.conflict ? 'Un espace existe déjà sur votre Mac : rechargez la page.' : 'Impossible de créer l\'espace ' + PLACE + '.'); setBusy(false); }
   };
   return (
     <form onSubmit={submit} className="mt-2 space-y-2">
-      <p className="text-[13px] text-muted leading-relaxed">Un espace à vous, chiffré dans ce navigateur. Votre IA ne s'allume qu'une fois connecté.</p>
+      <p className="text-[13px] text-muted leading-relaxed">Un espace à vous, chiffré {PLACE}. Votre IA ne s'allume qu'une fois connecté.</p>
       <input className={field} value={name} onChange={e => setName(e.target.value)} placeholder="Votre prénom" aria-label="Votre prénom" autoComplete="username" />
       <input className={field} type="password" value={pass} onChange={e => setPass(e.target.value)} placeholder="Mot de passe (8 caractères au moins)" aria-label="Mot de passe" autoComplete="new-password" />
       <input className={field} type="password" value={again} onChange={e => setAgain(e.target.value)} placeholder="Le même, une seconde fois" aria-label="Confirmer le mot de passe" autoComplete="new-password" />
@@ -1892,14 +1942,16 @@ function LockScreen({ onOpen, onVisit }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [sure, setSure] = useState(false);
-  const raw = localStorage.getItem(VAULT);
   let name = '';
-  try { name = JSON.parse(raw).name; } catch (e) {}
+  try { name = JSON.parse(vault.read()).name; } catch (e) {}
   const submit = async e => {
     e.preventDefault();
     if (!pass) return;
     setBusy(true); setNote('');
-    try { onOpen(await openVault(raw, pass, dayKey(new Date()))); }
+    // la dernière version d'abord : un autre appareil a pu la modifier
+    try { await vault.load(); } catch (err) { setNote('Votre Mac ne répond pas.'); return setBusy(false); }
+    if (!vault.read()) return location.reload();
+    try { onOpen(await openVault(vault.read(), pass, dayKey(new Date()))); }
     catch (err) { setNote('Mot de passe incorrect.'); setBusy(false); }
   };
   return (
@@ -1914,7 +1966,7 @@ function LockScreen({ onOpen, onVisit }) {
           <button className={cx(BTN.primary, 'mx-auto')} disabled={busy}>{busy ? 'Ouverture…' : 'Se connecter'}</button>
         </form>
         <button onClick={onVisit} className="mt-8 text-[13px] text-muted underline underline-offset-4">Voir la démo sans me connecter</button>
-        <div className="mt-3"><button onClick={() => { if (!sure) return setSure(true); localStorage.removeItem(VAULT); location.reload(); }} className="text-[12px] text-muted hover:text-ink">{sure ? 'Confirmer : effacer définitivement cet espace et tout son contenu' : 'Mot de passe oublié ?'}</button></div>
+        <div className="mt-3"><button onClick={() => { if (!sure) return setSure(true); vault.erase().then(() => location.reload(), () => setNote('Votre Mac ne répond pas.')); }} className="text-[12px] text-muted hover:text-ink">{sure ? (MAC ? 'Confirmer : retirer cet espace pour tous vos appareils' : 'Confirmer : effacer définitivement cet espace et tout son contenu') : 'Mot de passe oublié ?'}</button></div>
       </div>
     </main>
   );
@@ -1923,7 +1975,7 @@ function LockScreen({ onOpen, onVisit }) {
 function Root() {
   const [session, setSession] = useState(null);
   const [visiting, setVisiting] = useState(false);
-  if (!session && !visiting && localStorage.getItem(VAULT)) return <LockScreen onOpen={setSession} onVisit={() => setVisiting(true)} />;
+  if (!session && !visiting && vault.read()) return <LockScreen onOpen={setSession} onVisit={() => setVisiting(true)} />;
   return <App key={session ? 'mine' : visiting ? 'visit' : 'local'} session={session} visiting={visiting} onCreated={setSession} onLogin={() => setVisiting(false)} />;
 }
 
@@ -1954,18 +2006,47 @@ function App({ session, visiting, onCreated, onLogin }) {
   const now = state.clockMode === 'demo' ? state.demoNow : Math.max(DAY_START, Math.min(DAY_END, realNow()));
   const plan = useMemo(() => layout(state, today, now), [state, today, now]);
 
+  // version reçue d'un autre appareil : remplace l'écran sans être réécrite
+  const remote = useRef(null), epoch = useRef(0);
+  const adopt = async () => {
+    let next;
+    try { next = await readVault(vault.read(), session.key, dayKey(new Date())); }
+    catch (e) { return location.reload(); } // espace effacé ou recréé ailleurs
+    epoch.current++; history.current = []; remote.current = next; stateRef.current = next; setState(next); setJournal([]);
+  };
+
   useEffect(() => {
-    const fail = () => setToast({ text: 'Impossible d\'enregistrer dans ce navigateur.' });
+    const fail = () => setToast({ text: 'Impossible d\'enregistrer ' + PLACE + '.' });
     // connecté : chiffré, dans l'ordre des changements ; en visite : rien n'est gardé
-    if (session) saving.current = saving.current.then(() => seal(session, state)).then(v => localStorage.setItem(VAULT, v)).catch(fail);
+    if (session) {
+      if (state === remote.current) return;
+      const from = epoch.current;
+      const redo = () => say('Modifié sur un autre appareil : voici sa version. Refaites votre dernière action.');
+      saving.current = saving.current.then(async () => {
+        if (from !== epoch.current) return redo();
+        try { await vault.write(await seal(session, state)); }
+        catch (e) { if (!e.conflict) throw e; await adopt(); redo(); }
+      }).catch(fail);
+    }
     else if (!visiting) try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { fail(); }
   }, [state]);
   useEffect(() => { document.documentElement.classList.toggle('light', state.theme === 'light'); }, [state.theme]);
+  // partagé par le Mac : on regarde si un autre appareil a changé quelque chose
+  useEffect(() => {
+    if (!MAC || !session) return;
+    const sync = () => {
+      if (document.visibilityState !== 'visible') return;
+      saving.current = saving.current.then(async () => { if (await vault.changed()) { await adopt(); say('Mis à jour depuis un autre appareil.'); } }).catch(() => {});
+    };
+    const i = setInterval(sync, 5000);
+    document.addEventListener('visibilitychange', sync);
+    return () => { clearInterval(i); document.removeEventListener('visibilitychange', sync); };
+  }, []);
   useEffect(() => {
     const i = setInterval(() => { setMinute(x => x + 1); const k = dayKey(new Date()); if (k !== dayKey(fromKey(stateRef.current.day.date))) { setToday(k); setState(s => rollover(structuredClone(s), k)); } }, 30000);
     // l'IA ne s'allume que dans votre espace
     if (session) connect().catch(() => {});
-    if (session?.fresh) say('Votre espace est prêt. Il est chiffré dans ce navigateur.');
+    if (session?.fresh) say('Votre espace est prêt. Il est chiffré ' + PLACE + '.');
     return () => clearInterval(i);
   }, []);
 
@@ -2160,7 +2241,12 @@ function App({ session, visiting, onCreated, onLogin }) {
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<Root />);
+const root = ReactDOM.createRoot(document.getElementById('root'));
+vault.load().then(() => root.render(<Root />), () => root.render(
+  <main className="min-h-screen grid place-items-center px-6 text-center">
+    <div><p className="serif text-[22px]">Votre Mac ne répond pas.</p><p className="text-muted mt-2 text-[14px]">Vérifiez qu'il est allumé et que Sillage y tourne, puis réessayez.</p><button onClick={() => location.reload()} className={cx(BTN.primary, 'mx-auto mt-5')}>Réessayer</button></div>
+  </main>
+));
 </script>
 </body>
 </html>

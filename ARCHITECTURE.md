@@ -25,4 +25,6 @@
 
 **Actions de l'IA** : la Constellation reçoit `projects`, `add`, `move` ; `planFrom` les vérifie (pas de doublon, dates relues dans la phrase), la personne valide, `applyPlan` les applique. Aucune suppression.
 
+**Servie par le Mac** : `serveur.mjs` marque la page (`SILLAGE_MAC`), garde le coffre chiffré (version = empreinte du contenu, 409 si elle a changé) et relaie trois appels vers Ollama. Accès : localhost, ou Tailscale avec identité ; les autres sites sont bloqués par l'en-tête `X-Sillage`.
+
 **Limites** : une journée à la fois (8 h - 18 h 30), pas de synchronisation (export et import en JSON), documents joints fictifs, glisser-déposer à la souris (au toucher, on passe par la fiche).
